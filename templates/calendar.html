@@ -12,7 +12,7 @@
   <a class="btn" href="{{ url_for('weekplan_page') }}" title="Past plans and their research">Plans</a>
   <a class="btn" href="?m={{ prev_m }}&p={{ plat }}">←</a><a class="btn" href="?p={{ plat }}">Today</a><a class="btn" href="?m={{ next_m }}&p={{ plat }}">→</a>
 </div>
-<p class="sub">{% if theme %}Theme: <b>{{ theme }}</b> · {% endif %}Click a day's <b>+</b> to add a post. Festival chips come from the verified Indian festival calendar.</p>
+<p class="sub">{% if theme %}Theme: <b>{{ theme }}</b> · {% endif %}Click a post to preview it, approve it or leave feedback (Ctrl-click opens the full editor). Click a day's <b>+</b> to add a post. Festival chips come from the verified Indian festival calendar.</p>
 <div class="legend" style="margin-bottom:12px">
   <span><i style="background:var(--li)"></i>LinkedIn</span><span><i style="background:var(--ig)"></i>Instagram</span><span><i style="background:var(--nl)"></i>Newsletter</span>
   <span><i style="background:#E8B04A"></i>Festival · gazetted holiday</span><span><i style="background:#F2DDA6"></i>Festival · restricted holiday</span><span><i style="background:var(--line-2)"></i>Festival · observance</span>
@@ -25,7 +25,7 @@
     <div class="dn"><span>{{ day.day }}</span><a class="add" href="{{ url_for('new_post', date=ds, platform=(plat if plat in ['linkedin','instagram'] else 'linkedin')) }}" title="Add post">+</a></div>
     {% for f in fest.get(ds, []) %}<div class="fest h-{{ f.holiday or 'none' }}" title="{{ f.notes }}">{{ f.name }}{% if f.confidence != 'confirmed' %} ·{{ f.confidence[:3] }}{% endif %}</div>{% endfor %}
     {% for p in by_day.get(ds, []) %}
-    <a class="ev {{ p.platform }} {{ p.status }}" href="/post/{{ p.id }}" title="{{ p.title }}"><span class="m">{{ p.time }} · {{ VOICES[p.voice].name.split(' ')[0] }} · {{ p.format }}</span><br><b>{{ (p.title or p.hook)[:58] }}</b><br><span class="m">{% if p.platform != 'newsletter' and p.status in ['idea','draft'] %}{{ 'Script chosen · media next' if (p.script_decision or {}).choice == 'use' else 'Script to read' }}{% else %}{{ STATUS_LABEL[p.status] }}{% endif %}</span></a>
+    {% set nfb = (p.feedback or [])|rejectattr('resolved')|list|length %}<a class="ev {{ p.platform }} {{ p.status }}" href="/post/{{ p.id }}" data-id="{{ p.id }}" title="{{ p.title }}"><span class="m">{{ p.time }} · {{ VOICES[p.voice].name.split(' ')[0] }} · {{ p.format }}</span><br><b>{{ (p.title or p.hook)[:58] }}</b><br><span class="m">{% if p.platform != 'newsletter' and p.status in ['idea','draft'] %}{{ 'Script chosen · media next' if (p.script_decision or {}).choice == 'use' else 'Script to read' }}{% else %}{{ STATUS_LABEL[p.status] }}{% endif %}{% if (p.review or {}).qc_by and p.status in ['approved','scheduled','published'] %} · <span class="qc">QC ✓</span>{% endif %}{% if nfb %} · <span class="fbn">{{ nfb }} note{{ 's' if nfb > 1 }}</span>{% endif %}</span></a>
     {% endfor %}
   </div>
   {% endfor %}{% endfor %}
@@ -82,5 +82,12 @@ async function planPoll(){
   }
   if (st.state === 'error') { b.innerHTML = '<div class="flash err">' + st.message + '</div>'; return; }
 }
+</script>
+<script>
+document.querySelectorAll('.cal a.ev[data-id]').forEach((a) => a.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); rpOpen(a.dataset.id);
+}));
+document.addEventListener('DOMContentLoaded', () => { const o = new URLSearchParams(location.search).get('open'); if (o) rpOpen(o); });
 </script>
 {% endblock %}

@@ -95,7 +95,8 @@ def _auto_size(slide: dict, height: int) -> str:
     return "xs" if not tall else "s"
 
 
-def slide_html(post: dict, slide: dict, index: int, total: int, size_key: str) -> str:
+def slide_html(post: dict, slide: dict, index: int, total: int, size_key: str, web: bool = False) -> str:
+    """web=True: asset URLs for a browser preview (served by the Studio) instead of file:// for headless Chrome."""
     width, height = SIZES[size_key]
     voice = VOICES.get(post.get("voice") or "company", VOICES["company"])
     author = None
@@ -107,8 +108,8 @@ def slide_html(post: dict, slide: dict, index: int, total: int, size_key: str) -
         s=slide, index=index, total=total, width=width, height=height,
         size=_auto_size(slide, height), author=author, series=series,
         hashtag=post.get("brand_hashtag") or "#KnowWhyYourAdsWin",
-        logo=(STATIC / "brand" / "galvor-mark.png").as_uri(),
-        fonts=(STATIC / "fonts").as_uri(), post_id=post.get("id", ""), fmt=post.get("format", ""),
+        logo="/static/brand/galvor-mark.png" if web else (STATIC / "brand" / "galvor-mark.png").as_uri(),
+        fonts="/static/fonts" if web else (STATIC / "fonts").as_uri(), post_id=post.get("id", ""), fmt=post.get("format", ""),
     )
 
 

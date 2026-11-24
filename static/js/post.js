@@ -11,7 +11,7 @@ document.querySelectorAll('#tabs button').forEach((b) => b.addEventListener('cli
   document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on'));
   b.classList.add('on'); $('t-' + b.dataset.t).classList.add('on');
 }));
-document.addEventListener('input', () => { dirty = true; });
+document.addEventListener('input', (e) => { if (e.target.id !== 'rpfb') dirty = true; });
 window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- caption counter + feed preview

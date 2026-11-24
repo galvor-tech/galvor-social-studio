@@ -1,0 +1,47 @@
+{# Feed mock: how the post will look in the LinkedIn / Instagram feed.
+   Uses rendered images when they exist, otherwise live HTML slides from the brand template (draft preview). #}
+{% macro feedmock(p, pv) %}
+{% set ig = p.platform == 'instagram' %}
+{% set company = ig or (p.voice or 'company') == 'company' %}
+<div class="fm {{ 'fm-ig' if ig else 'fm-li' }}">
+  <div class="fm-hd">
+    {% if company %}<img class="fm-av" src="{{ url_for('static', filename='brand/galvor-mark.png') }}" alt="">
+    {% else %}<div class="fm-av" style="background:{{ pv.voice.color }}">{{ pv.voice.initials }}</div>{% endif %}
+    <div class="fm-who">
+      {% if ig %}<b>galvor.ai</b>
+      {% else %}<b>{{ pv.voice.name }}</b><small>{{ 'Company page' if company else pv.voice.role }}</small><small>Now · Public</small>{% endif %}
+    </div>
+    <span class="fm-follow">{{ 'Follow' if ig else '+ Follow' }}</span>
+  </div>
+
+  {% if not ig and pv.caption %}<div class="fm-cap" data-see="210">{{ pv.caption }}</div>{% endif %}
+
+  {% if pv.n %}
+  <div class="fm-media" data-n="{{ pv.n }}" data-w="{{ pv.w }}" data-h="{{ pv.h }}" style="aspect-ratio:{{ pv.w }}/{{ pv.h }}">
+    {% for i in range(1, pv.n + 1) %}
+    <div class="fm-slide{{ ' on' if loop.first }}">
+      {% if pv.imgs %}<img src="/media/{{ p.id }}/{{ pv.imgs[i-1] }}?v={{ p.updated_at }}" alt="" loading="lazy">
+      {% else %}<iframe data-src="/post/{{ p.id }}/slide/{{ i }}?v={{ p.updated_at }}" width="{{ pv.w }}" height="{{ pv.h }}" scrolling="no" tabindex="-1" title="Slide {{ i }}"></iframe>{% endif %}
+    </div>
+    {% endfor %}
+    {% if pv.n > 1 %}<button class="fm-nav prev" type="button" aria-label="Previous slide">‹</button><button class="fm-nav next" type="button" aria-label="Next slide">›</button>
+    {% endif %}
+    {% if p.format in ['reel', 'video'] %}<span class="fm-play">▶</span>{% endif %}
+  </div>
+  {% if not pv.imgs %}<div class="fm-draft">{{ 'Stand-in: slides not written yet' if pv.standin else 'Draft preview · final images not rendered yet' }}</div>{% endif %}
+  {% if ig and pv.n > 1 %}<div class="fm-dots">{% for i in range(pv.n) %}<i class="{{ 'on' if loop.first }}"></i>{% endfor %}</div>{% endif %}
+  {% endif %}
+
+  {% if p.format == 'poll' and (p.poll or {}).question %}
+  <div class="fm-poll"><b>{{ p.poll.question }}</b>{% for o in (p.poll.options or []) %}<div class="opt">{{ o }}</div>{% endfor %}
+    <small>{{ p.poll.duration or '1 week' }} left</small></div>
+  {% endif %}
+
+  {% if ig %}
+  <div class="fm-acts ig"><span>♡</span><span>💬</span><span>➤</span><span class="grow"></span><span>🔖</span></div>
+  {% if pv.caption %}<div class="fm-cap" data-see="125" data-lead="galvor.ai">{{ pv.caption }}</div>{% endif %}
+  {% else %}
+  <div class="fm-acts"><span>👍 Like</span><span>💬 Comment</span><span>🔁 Repost</span><span>➤ Send</span></div>
+  {% endif %}
+</div>
+{% endmacro %}

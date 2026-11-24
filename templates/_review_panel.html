@@ -1,0 +1,63 @@
+{% import "_macros.html" as m with context %}{% from "_feedmock.html" import feedmock %}
+{% set open_fb = (p.feedback or [])|rejectattr('resolved')|list %}
+<div class="rp-hd">
+  <div class="row" style="gap:6px;flex-wrap:wrap">{{ m.plat(p.platform) }}{{ m.status(p.status) }}<span class="pill ghost">{{ p.format }}</span>
+    {% if (p.review or {}).qc_by %}<span class="pill ok">QC ✓ {{ p.review.qc_by }}</span>{% endif %}</div>
+  <h3>{{ p.title or p.hook }}</h3>
+  <div class="small muted">{{ p.date|d }} · {{ p.time }} IST · {{ VOICES[p.voice or 'company'].name }}</div>
+  <div class="rp-tools"><a class="btn sm" href="/post/{{ p.id }}">Open full editor</a><button class="btn sm" type="button" onclick="rpClose()" aria-label="Close">✕</button></div>
+</div>
+
+<div class="rp-body">
+  <div class="rp-left">
+    {{ feedmock(p, pv) }}
+    {% if p.first_comment %}<div class="rp-box"><b class="small">First comment</b><div class="rp-pre">{{ p.first_comment }}</div></div>{% endif %}
+    {% if (p.script or {}).scenes and p.format in ['reel','video','story'] %}
+    <div class="rp-box"><b class="small">Script</b>
+      {% for s in p.script.scenes %}<div class="rp-scene"><span class="muted">{{ s.time }}</span>
+        {% if s.voiceover %}<div>🎙 {{ s.voiceover }}</div>{% endif %}{% if s.on_screen %}<div class="muted">On screen: {{ s.on_screen }}</div>{% endif %}</div>{% endfor %}
+    </div>{% endif %}
+  </div>
+
+  <div class="rp-right">
+    <div class="rp-box">
+      <b>QC</b>
+      {% if p.status in ['approved','scheduled','published'] %}
+        <p class="small">Approved{% if (p.review or {}).approved_by %} by <b>{{ p.review.approved_by }}</b>{% endif %}{% if (p.review or {}).approved_at %} · {{ p.review.approved_at[:16]|replace('T',' ') }}{% endif %}.</p>
+      {% elif p.status == 'in_review' %}
+        <p class="small">Waiting on {{ ((p.review or {}).reviewer_names or (reviewers|map(attribute='name')|list))|join(', ') }}.</p>
+      {% else %}
+        <p class="small muted">Not sent for review yet.{% if is_qc %} You can still approve it.{% endif %}</p>
+      {% endif %}
+      {% set errs = issues|selectattr('severity','equalto','error')|list %}
+      {% if errs %}<ul class="issues">{% for i in errs %}<li class="error"><b>{{ i.field }}</b> — {{ i.message }}</li>{% endfor %}</ul>{% endif %}
+      {% if open_fb %}<p class="small" style="color:var(--red)">{{ open_fb|length }} feedback point{{ 's' if open_fb|length > 1 }} still open.</p>{% endif %}
+      {% if can_approve and p.status in ['idea','draft','designed','in_review'] %}
+        <button class="btn primary" type="button" onclick="rpApprove('{{ p.id }}')" {{ 'disabled' if blocking }}>Approve</button>
+      {% endif %}
+    </div>
+
+    <div class="rp-box">
+      <b>Feedback</b>
+      {% if can_edit and p.status != 'published' %}
+      <textarea class="in" id="rpfb" placeholder="What should change? Be specific: which line, slide or word." style="min-height:96px;margin-top:6px"></textarea>
+      <button class="btn soft" type="button" style="margin-top:6px" onclick="rpFeedback('{{ p.id }}')">
+        {{ 'Send feedback · back to draft' if (p.status in reopen and can_approve) else 'Send feedback' }}</button>
+      {% endif %}
+      <div class="rp-thread">
+        {% for f in (p.feedback or [])|reverse %}
+        <div class="rp-fb {{ 'done' if f.resolved }}">
+          <div class="small"><b>{{ f.by_name }}</b> <span class="muted">{{ f.at[:16]|replace('T',' ') }}</span>
+            {% if f.resolved %}<span class="pill ok">Fixed{% if f.resolved_by %} · {{ f.resolved_by }}{% endif %}</span>{% endif %}</div>
+          <div class="rp-pre">{{ f.text }}</div>
+          {% if can_edit %}<button class="btn sm" type="button" onclick="rpResolve('{{ p.id }}','{{ f.id }}',{{ 'false' if f.resolved else 'true' }})">{{ 'Reopen' if f.resolved else 'Mark fixed' }}</button>{% endif %}
+        </div>
+        {% else %}<p class="small muted">No feedback yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="rp-box"><b class="small">History</b>
+      <div class="history">{% for a in (p.approvals or [])[-6:]|reverse %}<div>{{ a.at[:16]|replace('T',' ') }} — {{ a.action }}</div>{% else %}No history yet.{% endfor %}</div>
+    </div>
+  </div>
+</div>

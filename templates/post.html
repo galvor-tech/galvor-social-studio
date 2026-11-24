@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% import "_macros.html" as m with context %}
+{% extends "base.html" %}{% import "_macros.html" as m with context %}{% from "_feedmock.html" import feedmock %}
 {% block title %}{{ p.title or p.hook }} · Galvor Social Studio{% endblock %}
 {% block body %}
 {% set imgs = files|select('ne','carousel.pdf')|list %}
@@ -50,6 +50,9 @@
   {% if p.status in ['idea','draft','designed'] %}<span class="small muted">Reviewer: {{ reviewers|map(attribute='name')|join(', ') }}</span>{% endif %}
   {% if p.status == 'in_review' %}<span class="small">Waiting on <b>{{ ((p.review or {}).reviewer_names or (reviewers|map(attribute='name')|list))|join(', ') }}</b>{% if (p.review or {}).requested_by_name %} · sent by {{ p.review.requested_by_name }}{% endif %}</span>
     {% if can_approve %}<button class="btn sm soft" onclick="setStatus('{{ p.id }}','approved')" {{ 'disabled' if blocking }}>Approve</button><button class="btn sm" onclick="var n=prompt('What needs changing?');if(n!==null)setStatus('{{ p.id }}','draft',{note:n})">Send back</button>{% endif %}{% endif %}
+  {% if is_qc and p.status in ['idea','draft','designed'] %}<button class="btn sm soft" onclick="setStatus('{{ p.id }}','approved')" {{ 'disabled' if blocking }}>Approve (QC)</button>{% endif %}
+  {% if (p.review or {}).qc_by and p.status in ['approved','scheduled','published'] %}<span class="pill ok">QC ✓ {{ p.review.qc_by }}</span>{% endif %}
+  {% if open_fb_n %}<span class="pill err">{{ open_fb_n }} feedback open</span>{% endif %}
   {% if p.status == 'approved' %}<button class="btn sm soft" onclick="setStatus('{{ p.id }}','scheduled')">Schedule for {{ p.date|d }} {{ p.time }}</button>{% endif %}
   {% if p.status == 'scheduled' %}<button class="btn sm" onclick="setStatus('{{ p.id }}','approved')">Unschedule</button>{% if p.platform != 'newsletter' %}<button class="btn sm soft" onclick="publishNow()">Publish now via API</button>{% endif %}{% endif %}
   {% if p.status != 'published' %}<button class="btn sm" onclick="markPublished('{{ p.id }}')">Mark as posted</button>{% else %}<span class="small">Live {{ (p.published_at or '')[:16]|replace('T',' ') }} {% if p.published_url %}· <a href="{{ p.published_url }}" target="_blank" style="color:var(--accent)">view post</a>{% endif %}</span>{% endif %}
@@ -210,8 +213,22 @@
     <img id="big" src="/media/{{ p.id }}/{{ imgs[0] }}?v={{ p.updated_at }}" alt="">
     {% if imgs|length > 1 %}<div class="thumbs">{% for f in imgs %}<img src="/media/{{ p.id }}/{{ f }}?v={{ p.updated_at }}" class="{{ 'on' if loop.first }}" onclick="document.getElementById('big').src=this.src;document.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('on'));this.classList.add('on')">{% endfor %}</div>{% endif %}
     <div class="row small" style="margin-top:10px">{% for f in files %}<a class="btn sm" href="/media/{{ p.id }}/{{ f }}" download>{{ f }}</a>{% endfor %}</div>
+    {% elif pv.n %}{{ feedmock(p, pv) }}<p class="small muted" style="margin-top:6px">Draft preview from the slide text (save to refresh). Final images come from <b>Render images</b>.</p>
     {% else %}<div class="empty">No images yet. Add slides in the Creative tab and click <b>Render images</b>.</div>{% endif %}
   </div>
+  {% set open_fb = (p.feedback or [])|rejectattr('resolved')|list %}
+  {% if p.feedback or is_qc %}
+  <div class="card" style="margin-top:16px" id="fbcard">
+    <h4>Feedback {% if open_fb %}<span class="pill err">{{ open_fb|length }} open</span>{% elif p.feedback %}<span class="pill ok">All fixed</span>{% endif %}</h4>
+    {% if p.status != 'published' %}<textarea class="in" id="rpfb" placeholder="What should change?" style="min-height:70px"></textarea>
+    <button class="btn sm soft" style="margin-top:6px" onclick="rpFeedback('{{ p.id }}')">Send feedback</button>{% endif %}
+    <div class="rp-thread">{% for f in (p.feedback or [])|reverse %}
+      <div class="rp-fb {{ 'done' if f.resolved }}"><div class="small"><b>{{ f.by_name }}</b> <span class="muted">{{ f.at[:16]|replace('T',' ') }}</span>{% if f.resolved %} <span class="pill ok">Fixed{% if f.resolved_by %} · {{ f.resolved_by }}{% endif %}</span>{% endif %}</div>
+        <div class="rp-pre">{{ f.text }}</div>
+        <button class="btn sm" onclick="rpResolve('{{ p.id }}','{{ f.id }}',{{ 'false' if f.resolved else 'true' }})">{{ 'Reopen' if f.resolved else 'Mark fixed' }}</button></div>
+    {% endfor %}</div>
+  </div>
+  {% endif %}
   <div class="card" style="margin-top:16px">
     <h4>Quality check</h4>
     <ul class="issues" id="issues">
@@ -231,6 +248,7 @@ const SEE = {{ {'linkedin':210,'instagram':125,'newsletter':0}[p.platform] }};
 const LAYOUTS = {{ layouts|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/post.js') }}"></script>
+<script>document.addEventListener('DOMContentLoaded', () => fmInit(document.querySelector('aside.preview')));</script>
 <script>
 async function decide(choice, how) {
   const body = {decision: choice, how: how};

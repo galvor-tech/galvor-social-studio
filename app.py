@@ -478,7 +478,8 @@ def post_page(pid):
                            JOBS=JOBS, layouts=["cover", "statement", "text", "stat", "list", "compare", "poll", "festival", "cta"],
                            sizes=list(SIZES), blocking=has_errors(issues), reviewers=teamlib.assigned(p),
                            can_approve=teamlib.can_approve(g.user, p), kit_url=reminders.kit_path(p),
-                           hashtag_sets=hashtag_sets())
+                           hashtag_sets=hashtag_sets(), pv=_preview_ctx(p), is_qc=teamlib.is_qc(g.user),
+                           open_fb_n=sum(1 for f in p.get("feedback") or [] if not f.get("resolved")))
 
 
 @app.route("/media/<pid>/<path:fname>")
@@ -523,6 +524,7 @@ def api_save(pid):
         # approval is of the words: changing them sends the post back for a fresh sign-off
         p["status"] = "draft"
         note = f"{actor()}: edited the approved words — back to draft for re-approval"
+        (p.get("review") or {}).pop("qc_by", None)
         msg = "The approved words changed, so it's back to draft. Send it for review again."
     saved = save_post(p, note=note)
     return jsonify(ok=True, id=saved["id"], issues=lint_post(saved), status=saved["status"], message=msg)
@@ -573,7 +575,8 @@ def api_status(pid):
                 i["message"] for i in issues if i["severity"] == "error")), 400
     if new == "scheduled" and p.get("status") not in ("approved", "scheduled"):
         return jsonify(ok=False, error="Only approved posts can be scheduled — send it for review first."), 400
-    if new == "approved" and p.get("status") not in ("in_review", "approved"):
+    if new == "approved" and p.get("status") not in ("in_review", "approved") and not (
+            teamlib.is_qc(g.user) and p.get("status") in ("idea", "draft", "designed")):
         return jsonify(ok=False, error="Send the post for review before approving it."), 400
     sending_back = p.get("status") == "in_review" and new in ("draft", "designed")
     if (new == "approved" or sending_back) and not teamlib.can_approve(g.user, p):
@@ -601,11 +604,15 @@ def api_status(pid):
                 return jsonify(ok=False, error="Pick at least one approver."), 400
         else:
             reviewers = teamlib.reviewers_for(p)
+        # QC (KC) sees every post that goes for review
+        reviewers += [m for m in teamlib.qc_members() if m["email"] not in {r.get("email") for r in reviewers}]
         p["review"] = {"requested_by": g.user.get("email", ""), "requested_by_name": actor(), "requested_at": now_iso(),
                        "reviewers": [r["email"] for r in reviewers if r.get("email")],
                        "reviewer_names": [r.get("name") for r in reviewers]}
     elif new == "approved":
         p.setdefault("review", {}).update(approved_by=actor(), approved_at=now_iso())
+        if teamlib.is_qc(g.user):
+            p["review"].update(qc_by=actor(), qc_at=now_iso())
     saved = save_post(p, note=f"{actor()}: status → {STATUS_LABEL[new]}" + (f" — {note}" if note else ""))
     title = saved.get("title") or saved.get("hook") or saved["id"]
     when = f"{saved['date']} {saved.get('time', '')} · {saved['platform']}"
@@ -623,7 +630,13 @@ def api_status(pid):
                 + (f"\nNote from {actor()}: {note}" if note else "")
                 + (f"\n\n---\n{words}\n---" if words else "")
                 + "\n\nOpen it to see the images, make edits, then click Approve or Send back.")
-        notified = notify.send(reviewers, f"Review needed: {title}", body, path, "review_requested")
+        qc_emails = {m["email"] for m in teamlib.qc_members()}
+        notified = notify.send([r for r in reviewers if r.get("email") not in qc_emails],
+                               f"Review needed: {title}", body, path, "review_requested")
+        notified += notify.send([r for r in reviewers if r.get("email") in qc_emails], f"QC needed: {title}",
+                                body.replace("make edits, then click Approve or Send back.",
+                                             "then Approve it or write your feedback in the panel."),
+                                _cal_open_path(saved), "review_requested")
         msg = "Sent to " + ", ".join(r.get("name") for r in reviewers)
         if missing:
             msg += f" (no email on file for {', '.join(missing)} — add it under Team)"
@@ -637,6 +650,124 @@ def api_status(pid):
                                f"{actor()} sent it back." + (f"\n\nNote: {note}" if note else ""),
                                path, "sent_back", exclude=g.user.get("email", ""))
     return jsonify(ok=True, status=saved["status"], id=saved["id"], notified=notified)
+
+
+# ---------------------------------------------------------------- QC review: feed preview + feedback
+FEEDBACK_REOPEN = ("in_review", "approved", "scheduled")
+VISUAL_FORMATS = ("image", "carousel", "reel", "story", "video")
+
+
+def _cal_open_path(p: dict) -> str:
+    return f"/calendar?m={p['date'][:7]}&open={p['id']}"
+
+
+def _preview_slides(p: dict) -> tuple[list[dict], bool]:
+    """Slides to preview, and whether they're a stand-in (no slides written yet)."""
+    slides = (p.get("creative") or {}).get("slides") or []
+    if slides:
+        return slides, False
+    if p.get("platform") != "newsletter" and p.get("format") in VISUAL_FORMATS:
+        return [{"layout": "cover", "headline": p.get("hook") or p.get("title") or "Slides not written yet"}], True
+    return [], False
+
+
+def _preview_ctx(p: dict) -> dict:
+    slides, standin = _preview_slides(p)
+    size = (p.get("creative") or {}).get("size") or ("story" if p.get("format") in ("reel", "story") else "feed")
+    w, h = SIZES.get(size, SIZES["feed"])
+    img_dir = folder_of(p) / "images"
+    imgs = [f for f in (p.get("images") or []) if f.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+            and (img_dir / f).exists()]
+    caption = (p.get("caption") or "").rstrip()
+    tags = " ".join(p.get("hashtags") or [])
+    if tags and tags not in caption:
+        caption = (caption + "\n\n" + tags).strip()
+    return {"imgs": imgs, "n": len(imgs) or len(slides), "standin": standin, "w": w, "h": h,
+            "caption": caption, "voice": VOICES.get(p.get("voice") or "company", VOICES["company"])}
+
+
+@app.get("/post/<pid>/panel")
+def post_panel(pid):
+    p = get_post(pid)
+    if not p:
+        abort(404)
+    issues = lint_post(p)
+    return render_template("_review_panel.html", p=p, pv=_preview_ctx(p), issues=issues, blocking=has_errors(issues),
+                           can_approve=teamlib.can_approve(g.user, p), is_qc=teamlib.is_qc(g.user),
+                           can_edit=teamlib.can_edit(g.user) or teamlib.is_qc(g.user),
+                           reviewers=teamlib.assigned(p), reopen=FEEDBACK_REOPEN)
+
+
+@app.get("/post/<pid>/slide/<int:n>")
+def post_slide(pid, n):
+    """One slide as live HTML in the brand template, for previews before the PNGs are rendered."""
+    from core.render import slide_html
+    p = get_post(pid)
+    if not p:
+        abort(404)
+    slides, _ = _preview_slides(p)
+    if not 1 <= n <= len(slides):
+        abort(404)
+    size = (p.get("creative") or {}).get("size") or ("story" if p.get("format") in ("reel", "story") else "feed")
+    html = slide_html(p, slides[n - 1], n, len(slides), size if size in SIZES else "feed", web=True)
+    return html, 200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
+
+
+def _feedback_people(p: dict) -> list[dict]:
+    rv = p.get("review") or {}
+    people = [teamlib.by_email(rv.get("requested_by", "")), teamlib.by_voice(p.get("voice"))]
+    people += [teamlib.by_email(e) for e in (load_settings().get("feedback_cc") or ["suyash@galvor.com"])]
+    return [m for m in people if m]
+
+
+@app.post("/api/post/<pid>/feedback")
+def api_feedback(pid):
+    import uuid
+    p = get_post(pid)
+    if not p:
+        return jsonify(ok=False, error="Post not found"), 404
+    if not (teamlib.can_edit(g.user) or teamlib.is_qc(g.user)):
+        return jsonify(ok=False, error="You don't have rights to leave feedback."), 403
+    text = ((request.get_json(force=True) or {}).get("text") or "").strip()[:4000]
+    if not text:
+        return jsonify(ok=False, error="Write what should change first."), 400
+    p.setdefault("feedback", []).append({"id": uuid.uuid4().hex[:10], "by": g.user.get("email", ""), "by_name": actor(),
+                                         "at": now_iso(), "text": text, "resolved": False})
+    sent_back = p.get("status") in FEEDBACK_REOPEN and teamlib.can_approve(g.user, p)
+    if sent_back:
+        p["status"] = "draft"
+        p.pop("due", None)
+        (p.get("review") or {}).pop("qc_by", None)
+    saved = save_post(p, note=f"{actor()}: feedback" + (" — sent back to draft" if sent_back else ""))
+    title = saved.get("title") or saved.get("hook") or saved["id"]
+    when = f"{saved['date']} {saved.get('time', '')} · {saved['platform']}"
+    body = (f"{actor()} left feedback" + (" and sent it back to draft" if sent_back else "") + f".\nGoes out: {when}"
+            f"\n\n---\n{text}\n---\n\nOpen the post, make the changes, tick the point as fixed and send it for review again.")
+    notified = notify.send(_feedback_people(saved), f"Feedback from {actor()}: {title}", body, f"/post/{saved['id']}",
+                           "feedback", exclude=g.user.get("email", ""))
+    msg = "Feedback sent" + (", back to draft" if sent_back else "") + (f" · {notified} notified" if notified else "")
+    return jsonify(ok=True, status=saved["status"], id=saved["id"], notified=notified, message=msg)
+
+
+@app.post("/api/post/<pid>/feedback/<fid>")
+def api_feedback_resolve(pid, fid):
+    p = get_post(pid)
+    if not p:
+        return jsonify(ok=False, error="Post not found"), 404
+    if not (teamlib.can_edit(g.user) or teamlib.is_qc(g.user)):
+        return jsonify(ok=False, error="You don't have edit rights."), 403
+    item = next((f for f in p.get("feedback") or [] if f.get("id") == fid), None)
+    if not item:
+        return jsonify(ok=False, error="Feedback not found"), 404
+    resolved = bool((request.get_json(force=True) or {}).get("resolved", True))
+    item.update(resolved=resolved, resolved_by=actor() if resolved else "", resolved_at=now_iso() if resolved else "")
+    saved = save_post(p, note=f"{actor()}: feedback {'marked fixed' if resolved else 'reopened'} — {item['text'][:60]}")
+    if resolved and item.get("by"):
+        title = saved.get("title") or saved.get("hook") or saved["id"]
+        notify.send([teamlib.by_email(item["by"]) or {}], f"Fixed: {title}",
+                    f"{actor()} marked your note as fixed:\n\n{item['text']}", _cal_open_path(saved), "feedback_fixed",
+                    exclude=g.user.get("email", ""))
+    return jsonify(ok=True, id=saved["id"])
 
 
 @app.post("/api/post/<pid>/ai")
@@ -1503,7 +1634,7 @@ def team_page():
                 flash(f"{email}: only {', '.join(auth.allowed_domains())} addresses can sign in.", "error")
             rows.append({"name": name, "email": email, "title": f.get(f"title_{i}", "").strip(),
                          "role": f.get(f"role_{i}", "viewer"), "voice": f.get(f"voice_{i}", ""),
-                         "brand_signoff": f.get(f"signoff_{i}") == "1", "active": f.get(f"active_{i}") == "1"})
+                         "brand_signoff": f.get(f"signoff_{i}") == "1", "qc": f.get(f"qc_{i}") == "1", "active": f.get(f"active_{i}") == "1"})
         if not any(r["role"] == "admin" and r["active"] and r["email"] for r in rows):
             flash("Keep at least one active admin with an email — not saved.", "error")
             return redirect(url_for("team_page"))

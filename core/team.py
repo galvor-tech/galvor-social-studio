@@ -10,6 +10,8 @@ Routing (who must approve a post):
     a client or makes a claim").
   * Company page, Instagram and newsletter → everyone with brand_signoff = true.
   * Admins can always approve.
+  * QC reviewers (team flag `qc`, e.g. KC) are added to every review request, can approve any post at
+    any stage, and can leave feedback that sends the post back to draft.
 """
 from __future__ import annotations
 
@@ -113,10 +115,19 @@ def pickable() -> list[dict]:
     return [m for m in load() if m.get("active", True) and m.get("email") and m.get("role") != "viewer"]
 
 
+def is_qc(user: dict | None) -> bool:
+    """QC reviewer: checks every post and can approve any of them (KC)."""
+    return bool(user) and bool(user.get("qc")) and user.get("active", True) and bool(user.get("email"))
+
+
+def qc_members() -> list[dict]:
+    return [m for m in load() if is_qc(m)]
+
+
 def can_approve(user: dict, post: dict) -> bool:
     if not user:
         return False
-    if user.get("role") == "admin":
+    if user.get("role") == "admin" or is_qc(user):
         return True
     picked = [e.lower() for e in ((post.get("review") or {}).get("reviewers") or [])]
     if post.get("status") == "in_review" and picked:
