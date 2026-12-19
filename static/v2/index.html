@@ -540,6 +540,11 @@ code{font:12.5px ui-monospace,Consolas,monospace;background:var(--s3);padding:2p
     <div class="ch"><div><h2 style="margin-bottom:2px">Posts in this period</h2><span class="small muted">Click a column to sort. "vs median" = this post against the account's own median.</span></div><div class="row"><div class="seg" id="tbp"><button data-t="one" class="on">This platform</button><button data-t="both">LinkedIn + Instagram</button></div><button class="btn sm" id="csv"><i data-lucide="table"></i>Copy as CSV</button></div></div>
     <div class="scroll"><table class="stack" id="posts"></table></div>
   </div>
+  <div class="card" style="margin-top:14px" id="linCard">
+    <div class="ch"><h2><i data-lucide="linkedin"></i>LinkedIn connection</h2><span class="small muted">numbers only, synced every morning</span></div>
+    <div id="linList"></div><div class="row" id="linBtns" style="margin-top:12px"></div>
+    <p class="small muted" style="margin:10px 0 0">Each person connects from their own browser, signed in to their own LinkedIn. The dashboard only reads numbers: it does not post, comment, react or send messages. For the Galvor page LinkedIn will ask to "manage" the page, because it has no read-only choice for page numbers. LinkedIn ends each connection after 60 days.</p>
+  </div>
   <div class="card" style="margin-top:14px">
     <div class="ch"><h2>Add LinkedIn exports</h2><label class="small muted">Whose? <select id="impWho" aria-label="Account"><option value="">Read it from the file name</option><option value="company">Galvor page</option><option value="sunil">Sunil</option><option value="raj">Raj</option><option value="shrutik">Shrutik</option></select></label></div>
     <div class="drop" id="drop">Drop .xlsx, .xls or .csv files here, or <label style="color:var(--vl);cursor:pointer;text-decoration:underline">choose files<input type="file" id="file" multiple hidden></label><br><span class="small">They are saved for the whole team. Adding the same file twice never double counts. Instagram syncs on its own.</span></div>
@@ -1115,6 +1120,18 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').cl
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
 $('#repCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#repT').textContent+'\n\n'+$('#repBody').innerText);toast('Report copied')}catch{toast('Copy is blocked in this frame')}});
 
+/* ================= LinkedIn sign-in (read-only numbers) ================= */
+let LIN={ready:false,rows:[],job:{}};
+async function loadLin(){try{LIN=await API('/api/v2/linkedin')}catch(e){toast('LinkedIn: '+e.message)}renderLin();repaint();if(LIN.job&&LIN.job.running){loadLin.was=1;clearTimeout(loadLin._t);loadLin._t=setTimeout(loadLin,6000)}else if(loadLin.was){loadLin.was=0;toast('LinkedIn synced. Refresh the page to see the new numbers.')}}
+function renderLin(){
+ const run=LIN.job&&LIN.job.running,by=k=>LIN.rows.find(r=>k==='page'?r.page:r.key===k);
+ $('#linList').innerHTML=[['sunil','Sunil'],['raj','Raj'],['shrutik','Shrutik'],['page','Galvor LinkedIn']].map(([k,n])=>{const r=by(k),left=r?Math.ceil((new Date(r.expires)-Date.now())/864e5):0;
+  return `<div class="lb">${av(n,'sm')}<div class="lbm"><b style="font-weight:600">${n==='Galvor LinkedIn'?'Galvor page':n}</b><div class="small muted">${!r?'Not connected. Numbers come from exports.':!r.live?'The 60 days are over. Connect again.':`${k==='page'?`through ${esc(r.name)}, `:''}${left} days left${r.synced?' · synced '+ago(r.synced):''}${r.error?' · '+esc(r.error):''}`}</div></div>${r&&r.live?`<span class="tag ${r.error?'g':'ok'}">${r.error?'Check':'Connected'}</span>${r.mine?`<button class="btn sm" data-li="sync" data-id="${r.id}" ${run?'disabled':''}>${run?'Syncing':'Sync now'}</button><button class="btn sm" data-li="off" data-id="${r.id}">Disconnect</button>`:''}`:'<span class="tag">Off</span>'}</div>`}).join('');
+ $('#linBtns').innerHTML=LIN.ready?`<a class="btn p sm" href="/linkedin/connect">${ic('linkedin','xs')}Connect my LinkedIn</a><a class="btn sm" href="/linkedin/connect?page=1">${ic('building-2','xs')}Connect mine and the Galvor page</a>`:'<span class="small muted">The LinkedIn key is not set on the server.</span>';
+}
+$('#linCard').addEventListener('click',async e=>{const b=e.target.closest('[data-li]');if(!b)return;if(b.dataset.li==='off'&&!confirm('Disconnect this LinkedIn? Saved numbers stay.'))return;try{const r=await API('/api/v2/linkedin/act',{id:b.dataset.id,a:b.dataset.li});toast(r.message);loadLin()}catch(x){toast(x.message)}});
+{const c=new URLSearchParams(location.search).get('li'),M={ok:'LinkedIn connected. Reading your numbers now.',nopage:'Connected, but this LinkedIn is not an admin of the Galvor page.',cancelled:'LinkedIn was not connected: the request was cancelled.',expired:'That sign-in took too long. Please try again.',nobody:'That LinkedIn account is not Sunil, Raj or Shrutik, and not a Galvor page admin, so nothing was saved.',failed:'LinkedIn did not accept the sign-in. Please try again.',off:'The LinkedIn key is not set on the server.'};
+ if(c&&M[c]){setTimeout(()=>toast(M[c]),600);history.replaceState(null,'',location.pathname+location.hash)}}
 /* ================= engagement queue (real posts, drafts by Claude, comments by hand) ================= */
 let EN={data:null,job:{}},EW='Sunil';
 async function loadEng(){try{EN=await API('/api/v2/engage')}catch(e){toast('Engage: '+e.message)}renderEng();repaint();if(EN.job&&EN.job.running){clearTimeout(loadEng._t);loadEng._t=setTimeout(loadEng,10000)}}
@@ -1364,7 +1381,7 @@ function renderWhy(){
 }
 function renderCmt(){
  const el=$('#cmts');if(!el)return;
- if(S.p==='li'){const n=sum(series(S.acc,'com'),S.i0,S.i1);el.innerHTML=`<p style="margin:0 0 6px"><b style="font:700 22px Inter,sans-serif">${fmt(n)}</b> <span class="small muted">comments in this period</span></p>${emptyNote('LinkedIn exports count comments but do not say who wrote them. Names appear here once LinkedIn is connected to the dashboard.')}`;return}
+ if(S.p==='li'){const n=sum(series(S.acc,'com'),S.i0,S.i1);el.innerHTML=`<p style="margin:0 0 6px"><b style="font:700 22px Inter,sans-serif">${fmt(n)}</b> <span class="small muted">comments in this period</span></p>${emptyNote('LinkedIn gives the number of comments but not who wrote them. Open the post to see the names.')}`;return}
  const a=iso(dt(S.i0)),b=iso(dt(S.i1)),L=(INS.comments.rows||[]).filter(c=>(c.at||'').slice(0,10)>=a&&(c.at||'').slice(0,10)<=b);
  el.innerHTML=L.length?L.slice(0,20).map(c=>`<div class="lb"><div class="lbm"><b style="font-weight:600">@${esc(c.user||'unknown')}</b> <span class="small muted">${dDay(c.at)} · on "${esc((c.on||'').split('\n')[0].slice(0,50))}"</span><div class="small">${esc(c.text)}</div></div><a class="btn sm" href="${safeU(c.url)}" target="_blank" rel="noopener">${c.answered?'Answered':'Reply'}</a></div>`).join(''):emptyNote(`No comments from other people on our Instagram posts in this period.${INS.comments.at?' Checked '+dDay(INS.comments.at)+'; covers posts from the last 14 days.':''}`);
 }
@@ -1690,7 +1707,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
  if(v==='trial-reels'||v==='trial-performance'){const f=document.getElementById(v==='trial-reels'?'tfReels':'tfPerf');if(!f.src)f.src=f.dataset.src}if(v==='performance')drawChart();if(v==='cost')renderCost();if(v==='network')renderGrow();if(v==='home')drawMulti();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 setPreset(7);renderPlan();renderScripts();renderCre();renderPost();renderPerf();renderCal();renderAssets();renderHooks();renderOverview();renderPipe();renderNet();route();paintIcons();
-loadWF().then(renderAssets);loadCal();loadResearch();loadInsights();loadEng();loadVoices();loadLinks();loadCost();loadComp();loadArc();
+loadWF().then(renderAssets);loadCal();loadResearch();loadInsights();loadEng();loadVoices();loadLinks();loadCost();loadComp();loadArc();loadLin();
 {const F=a=>{const l=RA(a).last;return l?dDay(l):'no data'},li=`Sunil ${F('Sunil')}, Shrutik ${F('Shrutik')}, Raj ${F('Raj')}, Galvor page ${F('Galvor LinkedIn')}`;
  $('#perfNote').textContent=`LinkedIn numbers come from the analytics exports (latest: ${li}). Instagram comes from the Instagram API, synced ${F(IGA)}. A gap after an account's date means no newer export has been added. Plays per day on Instagram are spread from each post, because Instagram does not give daily views for the account.`;
  $('#homeNote').textContent=`Latest data: ${li}, Instagram ${F(IGA)}. Newsletter and pipeline come from the CRM, refreshed ${dDay((window.CRM||{}).generated_at)||'not yet'}.`}

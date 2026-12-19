@@ -914,7 +914,8 @@ def comp_scan():
 # ------------------------------------------------------------------ daily jobs (called by core/scheduler.py)
 def daily(app, weekday: int):
     """Once a day, after the research scan. Weekdays: Engage. Monday: competitors. Sunday: voices. All inside the caps."""
-    steps = [("ig audience", sync_ig_audience), ("ig comments", sync_ig_comments)]
+    from v2linkedin import sync_all
+    steps = [("linkedin", sync_all), ("ig audience", sync_ig_audience), ("ig comments", sync_ig_comments)]
     if weekday == 6:
         steps.append(("voices", learn_all))
     if weekday == 0:
