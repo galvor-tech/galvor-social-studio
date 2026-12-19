@@ -78,7 +78,7 @@ def record(provider: str, what: str, usd: float, **extra) -> None:
 
 
 # HikerAPI keyword searches (hashtag top posts, account posts). The username→id lookup is a setup step, not a search.
-HIKER_SEARCH_PATHS = ("/v2/hashtag/medias/top", "/g2/user/medias")
+HIKER_SEARCH_PATHS = ("/v2/hashtag/medias/top", "/g2/hashtag/medias", "/g2/user/medias")
 DEFAULT_HIKER_SEARCHES = 20
 HIKER_USD_PER_REQUEST = 0.001  # same figure as core.discover
 

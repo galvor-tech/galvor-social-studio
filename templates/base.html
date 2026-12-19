@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Galvor Social Studio{% endblock %}</title>
-<link rel="icon" href="{{ url_for('static', filename='brand/galvor-mark.png') }}">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 <script>try{var t=localStorage.getItem('gss-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 </head>
@@ -18,6 +19,7 @@
     <a class="newbtn" href="{{ url_for('new_post') }}">{{ icon('plus') }}<span>New post</span></a>
     <nav class="nav">
       {% set ep = endpoint or '' %}
+      <a href="/">{{ icon('today') }}<span>New dashboard</span></a>
       <a href="{{ url_for('today_page') }}" class="{{ 'on' if ep in ('today_page',) }}">{{ icon('today') }}<span>Today</span>{% if nav_counts.due %}<b class="n hot">{{ nav_counts.due }}</b>{% endif %}</a>
       <a href="/scripts" class="{{ 'on' if ep=='scripts_page' }}">{{ icon('check') }}<span>Scripts</span>{% if scripts_waiting %}<b class="n hot">{{ scripts_waiting }}</b>{% endif %}</a>
       <a href="/discover" class="{{ 'on' if ep=='discover_page' }}">{{ icon('search') }}<span>Research</span></a>

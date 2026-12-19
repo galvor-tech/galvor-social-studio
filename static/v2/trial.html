@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial reels</title>
+<meta name="claude:search" content="A preview of a Trial reels tab inside a content studio dashboard. It lists a week of short video scripts with hook scores, script lines, sources and captions, with keep, rewrite and cut buttons, a weekly growth ramp and a form to log results after posting. in a light dashboard with white cards, soft shadows and a blue-violet accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F4F7FE;--s1:#FFFFFF;--s2:#F4F7FE;--s3:#E9EDF7;--ln:#E9EDF7;--ln2:#E0E5F2;--ink:#2B3674;--hd:#1B2559;--mut:#707EAE;--dim:#A3AED0;--v:#4318FF;--vl:#4318FF;--vbg:rgba(67,24,255,.07);--g:#FFB547;--gd:#C77A00;--ok:#05CD99;--okd:#05A27B;--no:#EE5D50;--sh:14px 17px 40px 4px rgba(112,144,176,.08);--grad:linear-gradient(135deg,#868CFF 0%,#4318FF 100%)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font:15px/1.55 "DM Sans",Inter,system-ui,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{background:var(--s1);border-right:1px solid var(--ln);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;margin:0 6px 18px}
+.logo i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--v);display:grid;place-items:center;color:#fff}
+.navl{font-size:13px;color:var(--dim);margin:14px 8px 4px}
+.nv{display:block;padding:8px 10px;border-radius:8px;color:var(--mut);text-decoration:none;font-size:14px}
+.nv.on{background:var(--vbg);color:var(--ink);font-weight:500}
+.nv b{float:right;font-size:12px;background:var(--v);color:#fff;border-radius:99px;padding:0 7px}
+.new{font-size:11px;color:var(--g);margin-left:6px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;padding:10px}.navl,.logo{display:none}.nv{padding:6px 10px}}
+main{padding:22px max(3vw,16px) 60px;max-width:1240px}
+.bar1{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.pill{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--vbg);color:var(--vl);font-weight:500}
+.pill.g{background:rgba(232,194,106,.12);color:var(--g)}
+h1{font-size:clamp(28px,3vw,34px);line-height:1.05;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+h3{font-size:16px;margin:0}
+p{margin:0}
+.mut{color:var(--mut)}.note{font-size:13px;color:var(--dim)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:22px}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--s2);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--ln2)}
+.bar.now i{background:var(--v)}
+.bar b{font-size:12px;margin-bottom:3px}.bar span{font-size:12px;color:var(--dim);margin-top:4px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.steps span{font-size:13px;padding:5px 10px;border-radius:8px;background:var(--s2);color:var(--mut)}
+.steps span.y{background:var(--vbg);color:var(--vl)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln2);background:var(--s2);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--vl);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.reel{background:var(--s1);border:1px solid var(--ln);border-radius:12px}
+.reel.keep{border-color:var(--ok)}.reel.cut{opacity:.5}.reel.redo{border-color:var(--g)}
+.reel summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px}
+.reel summary::-webkit-details-marker{display:none}
+.score{width:56px;height:56px;border-radius:12px;background:var(--vbg);display:grid;place-items:center;text-align:center;line-height:1}
+.score b{font-size:20px;color:var(--vl)}.score span{display:block;font-size:11px;color:var(--mut);margin-top:3px}
+.hk{font-size:17px;font-weight:700;line-height:1.3}
+.sub{font-size:13px;color:var(--mut);margin-top:3px}
+.sub .th{color:var(--vl)}
+.st{font-size:13px;color:var(--mut);white-space:nowrap}
+@media(max-width:600px){.reel summary{grid-template-columns:56px minmax(0,1fr)}.st{grid-column:2}}
+.body{border-top:1px solid var(--ln);padding:16px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.body{grid-template-columns:minmax(0,1fr)}}
+ol{margin:0;padding-left:26px}
+ol li{padding:3px 0}
+ol li::marker{color:var(--dim);font-size:13px}
+ol li:first-child{color:var(--vl);font-weight:500}
+.chk{display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:4px 0}
+.chk i{display:block;height:6px;border-radius:3px;background:var(--ln2);position:relative;overflow:hidden}
+.chk i em{position:absolute;inset:0 auto 0 0;background:var(--v)}
+.side h3{font-size:13px;color:var(--dim);font-weight:500;margin:14px 0 4px}
+.side h3:first-child{margin-top:0}
+.side p{font-size:14px}
+.cap{background:var(--s2);border-radius:8px;padding:8px 10px;font-size:14px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act .k{border-color:var(--ok);color:var(--ok)}.act .r{border-color:var(--g);color:var(--g)}.act .c{color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+ul{margin:8px 0 0;padding-left:18px}li{margin:3px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.form label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--ln2);background:var(--s2);color:var(--ink)}
+.warn{margin-top:16px;border-color:#6b5520;background:rgba(232,194,106,.06)}
+.tb{width:100%;border-collapse:collapse;font-size:14px;min-width:1040px}
+.tb th{font-weight:500;color:var(--dim);text-align:right;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap;font-size:13px}
+.tb th:nth-child(-n+2),.tb td:nth-child(-n+2){text-align:left}
+.tb td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums}
+.tb td:nth-child(2){max-width:300px}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tb button.li{min-height:36px;font-size:13px;white-space:nowrap}
+.tag.w{background:rgba(74,222,128,.14);color:var(--ok)}.tag.b{background:var(--s3);color:var(--mut)}
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.trk{position:relative;height:22px;background:var(--s2);border-radius:6px}
+.trk i{position:absolute;inset:0 auto 0 0;background:var(--v);border-radius:6px}
+.trk s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--g)}
+.nx{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots i{width:14px;height:14px;border-radius:4px;background:var(--v)}.dots i.n{background:var(--g)}
+@media(max-width:560px){.trow,.nx{grid-template-columns:110px minmax(0,1fr) 56px}}
+
+/* Venus, as on cms.galvor.ai */
+body{letter-spacing:-.01em}
+h1{color:var(--hd);font-size:clamp(28px,3vw,34px)}h2,h3,.kpi b,.hk,.bar b{color:var(--hd)}
+aside{background:#fff;border-right:0;display:flex;flex-direction:column;gap:2px}
+.logo{font-size:17px;padding:4px 6px 14px}.logo i{background:var(--grad);border-radius:12px;width:32px;height:32px;font-size:15px}
+.navl{font-size:12px;color:var(--dim);margin:12px 10px 2px}
+.nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:var(--dim);font-weight:500;min-height:42px}
+.nv svg{width:18px;height:18px;flex:none;stroke-width:1.8}
+.nv b{margin-left:auto;float:none;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;border-radius:99px;background:var(--v);color:#fff;padding:0 6px}
+.nv.on{background:var(--v);color:#fff;box-shadow:0 10px 24px rgba(67,24,255,.22)}
+.nv.on b{background:#fff;color:var(--v)}
+.new{font-size:11px;color:var(--gd);background:rgba(255,181,71,.18);border-radius:6px;padding:1px 6px;margin-left:0}
+.nv.on .new{background:rgba(255,255,255,.2);color:#fff}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);margin-bottom:6px}.crumb svg{width:14px;height:14px}
+.panel,.reel{background:#fff;border:1px solid transparent;border-radius:20px;box-shadow:var(--sh)}
+.panel{padding:20px}
+.kpi{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px;display:flex;gap:12px;align-items:center}
+.kpi .ic{width:46px;height:46px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--v)}.kpi .ic svg{width:22px;height:22px}
+.kpi b{font-size:24px}.kpi span{color:var(--dim)}
+.kpis.flat{margin:18px 0 0}
+.pill{background:#fff;color:var(--mut);border-radius:10px;box-shadow:var(--sh)}.pill.g{background:rgba(255,181,71,.18);color:var(--gd);box-shadow:none}
+button{background:#fff;border:1px solid var(--ln);border-radius:12px;color:var(--ink);font-weight:500}
+button:hover{background:var(--s2)}
+button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:#fff;box-shadow:0 8px 20px rgba(67,24,255,.2)}
+.steps span{background:var(--s2);color:var(--mut);border-radius:10px}.steps span.y{background:var(--vbg);color:var(--v)}
+.bar i{background:var(--s3);border-radius:8px 8px 0 0}.bar.now i{background:var(--grad)}
+.score{background:var(--vbg);border-radius:16px}.score b{color:var(--v)}.score span{color:var(--dim)}
+.sub .th{color:var(--v)}.st{color:var(--dim)}
+.reel.keep{border-color:rgba(5,205,153,.6)}.reel.redo{border-color:rgba(255,181,71,.7)}
+.body{border-top:1px solid var(--ln)}
+ol li:first-child{color:var(--v)}
+.chk i{background:var(--s3)}.chk i em{background:var(--grad)}
+.side h3{color:var(--dim)}
+.cap{background:var(--s2);border-radius:12px}
+.act .k{border-color:rgba(5,205,153,.6);color:var(--okd)}.act .r{border-color:rgba(255,181,71,.8);color:var(--gd)}
+input,select{background:#fff;border:1px solid var(--ln);border-radius:12px;color:var(--ink)}
+.warn{background:#FFF8EC;border-color:transparent;box-shadow:none}
+.tb th{color:var(--dim)}.tb td{border-bottom-color:var(--ln)}.tb tbody tr:hover{background:var(--s2)}
+.tag{border-radius:8px}.tag.w{background:rgba(5,205,153,.1);color:var(--okd)}.tag.b{background:var(--s2);color:var(--mut)}
+.trk{background:var(--s2);border-radius:8px}.trk i{background:var(--grad);border-radius:8px}.trk s{background:var(--gd)}
+.dots i{background:var(--v)}.dots i.n{background:var(--g)}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:18px 0}
+@media(max-width:1100px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow a{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:16px;box-shadow:var(--sh);padding:12px 12px 10px;border:2px solid transparent;min-height:44px}
+.flow a .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--s2);color:var(--mut);font-size:12px;font-weight:700;margin-right:6px}
+.flow a b{font-size:14px}
+.flow a small{display:block;font-size:12px;color:var(--dim);margin-top:4px}
+.flow a .who{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:6px}
+.who.you{background:rgba(255,181,71,.18);color:var(--gd)}.who.me{background:var(--vbg);color:var(--v)}
+.flow a.on{border-color:var(--v)}.flow a.on .n{background:var(--grad);color:#fff}
+.flow a.done .n{background:rgba(5,205,153,.15);color:var(--okd)}
+.stnav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.stnav button{display:inline-flex;align-items:center;gap:8px}.stnav svg{width:16px;height:16px}
+button.pri{background:var(--v);border-color:var(--v);color:#fff;box-shadow:0 8px 20px rgba(67,24,255,.2)}
+button.pri:hover{background:#3311d9}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px}
+.opts{display:flex;gap:10px;margin-top:12px}
+.opt{flex:1;border:2px solid transparent;border-radius:16px;padding:6px;background:var(--s2);cursor:pointer;min-height:44px;text-align:left;font:inherit;color:var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--v);background:var(--vbg);box-shadow:none}
+.opt small{display:block;font-size:12px;color:var(--mut);margin-top:6px;padding:0 2px}
+.fr{aspect-ratio:9/16;border-radius:10px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;font-weight:700;line-height:1.1}
+.fr.k{background:#0B0A10;color:#fff}.fr.k em{font-style:normal;color:#A78BFA}
+.fr.p{background:#EDE6D8;color:#1f1a14}.fr.p:before{content:"";position:absolute;left:18%;top:16%;width:46%;height:30%;background:#E0533D;transform:rotate(-6deg);border-radius:4px}.fr.p:after{content:"";position:absolute;right:12%;top:30%;width:30%;height:22%;background:#2F5D8C;transform:rotate(8deg);border-radius:4px}
+.fr.s{background:#0B0A10;color:#fff;justify-content:flex-start}.fr.s i{display:block;background:#fff;border-radius:6px;height:14px;margin:4px 0;opacity:.9}.fr.s i:nth-child(2){width:70%;background:#7C3AED}.fr.s i:nth-child(3){width:85%}
+.fr span{position:relative;font-size:12px}
+.fr.c1{justify-content:flex-end}.fr.c1 span{font-size:15px}
+.fr.c2{justify-content:center;text-align:center}.fr.c2 .big{font-size:30px;color:#A78BFA;display:block}
+.fr.c3{background:#F4F1EA;color:#0B0A10;justify-content:space-between;padding-top:28px}.fr.c3 .cbar{display:block;height:6px;width:40%;background:#7C3AED;border-radius:3px}
+.fr .lg{position:absolute;top:8px;left:8px;font-size:10px!important;opacity:.8}
+button:disabled{opacity:.45;cursor:not-allowed}
+.nv{white-space:nowrap}
+.ccard{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px}
+.ccard .opts .opt{max-width:150px}
+.steps2{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.chipx{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--s2);color:var(--dim);white-space:nowrap}
+.chipx.ok{background:rgba(5,205,153,.12);color:var(--okd)}.chipx.run{background:var(--vbg);color:var(--v)}
+.pcard{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px}
+@media(max-width:480px){.pcard{grid-template-columns:minmax(0,1fr)}}
+.pcard .fr{width:130px}
+.pcard ol.how{font-size:13px;color:var(--mut);padding-left:18px;margin:8px 0}
+.pcard ol.how li:first-child{color:var(--mut);font-weight:400}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns button{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:13px}.btns svg{width:15px;height:15px}
+.done-l{color:var(--okd);font-size:13px;font-weight:500}
+.rcard{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px}
+.rcard .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.drop{display:flex;align-items:center;gap:10px;border:2px dashed var(--ln2);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--mut)}
+.drop input{min-height:auto;border:0;padding:0;font-size:13px;background:none}
+.seg{display:inline-flex;background:#fff;border-radius:12px;padding:4px;gap:4px;box-shadow:var(--sh)}
+.seg button{min-height:36px;border:0;box-shadow:none;font-size:13px}
+.kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:1100px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kc{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px}
+.kc .kt{display:flex;gap:12px;align-items:center}
+.kc .ic{width:46px;height:46px;border-radius:50%;background:var(--s2);display:grid;place-items:center;flex:none;color:var(--v)}.kc .ic svg{width:22px;height:22px}
+.kc span{font-size:13px;color:var(--dim)}.kc b{display:block;font-size:24px;color:var(--hd);line-height:1.15}
+.dl{font-size:13px;margin:8px 0 4px}.dl.up{color:var(--okd)}.dl.dn{color:var(--no)}.dl span{color:var(--dim)}
+.spk{width:100%;height:34px;display:block;margin:4px 0}
+.g21{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:1100px){.g21,.g3{grid-template-columns:minmax(0,1fr)}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ph h3{display:flex;align-items:center;gap:8px;font-size:17px}.ph h3 svg{width:18px;height:18px;color:var(--v)}
+.ph select{min-height:40px;font-size:14px}
+.ring{position:relative;width:150px;height:150px;margin:6px auto 12px}.ring svg{width:150px;height:150px}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring b{font-size:30px;color:var(--hd);line-height:1}.ring span{font-size:13px;color:var(--dim)}
+.gl2 p{margin:6px 0;font-size:14px}.tag.r{background:rgba(238,93,80,.12);color:var(--no)}
+.fn{margin:10px 0}.fl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}.fl b{color:var(--hd)}
+.fn .trk{height:12px}
+.dn{position:relative;width:150px;height:150px;margin:0 auto 10px}.dn svg{width:150px;height:150px}
+.dn div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.dn b{font-size:24px;color:var(--hd);line-height:1}.dn span{font-size:12px;color:var(--dim)}
+.lg2 div{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}.lg2 i{width:10px;height:10px;border-radius:3px;flex:none}.lg2 b{margin-left:auto}
+.ages{margin-top:10px}.ages div{display:grid;grid-template-columns:52px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.ages .trk{height:8px}.ages b{text-align:right}
+.lb{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.lb .rk{width:24px;height:24px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.lb .trk{height:6px;margin-top:5px}.lb>b{text-align:right;color:var(--hd)}
+.tb.wide{min-width:2300px}.tb.wide td:nth-child(2){min-width:260px}.tb.gl{min-width:640px}.tb.gl td,.tb.gl th{text-align:left}
+
+html.emb .app{display:block}html.emb aside{display:none}html.emb main{padding:4px 4px 40px;max-width:none}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+<div class="app">
+<aside>
+ <div class="logo"><i>G</i><span>Galvor Studio</span></div>
+ <div class="navl">Workflow</div>
+ <a class="nv" href="#home"><i data-lucide="layout-dashboard"></i>Home</a>
+ <a class="nv" href="#research"><i data-lucide="radar"></i>Research</a>
+ <a class="nv" href="#plan"><i data-lucide="calendar-check"></i>Plan</a>
+ <a class="nv" href="#scripts"><i data-lucide="file-text"></i>Scripts</a>
+ <a class="nv" id="nav-trial" href="#trial-scripts"><i data-lucide="flask-conical"></i>Trial reels <span class="new">new</span><b>10</b></a>
+ <a class="nv" href="#creatives"><i data-lucide="image"></i>Creatives</a>
+ <a class="nv" href="#post"><i data-lucide="send"></i>Ready to post</a>
+ <a class="nv" href="#engage"><i data-lucide="message-circle"></i>Engage</a>
+ <a class="nv" href="#network"><i data-lucide="users-round"></i>Network</a>
+ <a class="nv" href="#calendar"><i data-lucide="calendar-days"></i>Calendar</a>
+ <div class="navl">Library</div>
+ <a class="nv" href="#assets"><i data-lucide="folder-open"></i>Assets</a>
+ <a class="nv" href="#hooks"><i data-lucide="magnet"></i>Hook library</a>
+ <a class="nv" href="#voices"><i data-lucide="audio-lines"></i>Voices</a>
+ <a class="nv" href="#links"><i data-lucide="bookmark"></i>Saved links</a>
+ <div class="navl">Insights</div>
+ <a class="nv" href="#performance"><i data-lucide="activity"></i>Performance</a>
+ <a class="nv" id="nav-perf" href="#trial-performance"><i data-lucide="line-chart"></i>Trial performance</a>
+ <a class="nv" href="#competitors"><i data-lucide="swords"></i>Competitors</a>
+ <a class="nv" href="#cost"><i data-lucide="wallet"></i>Cost</a>
+</aside>
+<main>
+<section id="v-trial">
+ <div class="crumb"><i data-lucide="sparkles"></i>Trial reels · week 1 · Mon 21 Dec to Sun 27 Dec 2026</div>
+ <h1 id="stTitle">Trial reels</h1>
+ <p class="mut" style="max-width:860px" id="stSub"></p>
+ 
+ <nav class="flow" id="flow" aria-label="Trial reel steps"></nav>
+
+ <div class="stage" id="s-scripts">
+  <div class="kpis flat">
+   <div class="kpi"><div class="ic"><i data-lucide="magnet"></i></div><div><span>Lowest hook score</span><b id="kHook"></b></div></div>
+   <div class="kpi"><div class="ic"><i data-lucide="user-check"></i></div><div><span>Lowest human score</span><b id="kHum"></b></div></div>
+   <div class="kpi"><div class="ic"><i data-lucide="timer"></i></div><div><span>Length range</span><b id="kLen"></b></div></div>
+   <div class="kpi"><div class="ic"><i data-lucide="calendar-range"></i></div><div><span>Trial reels per week</span><b>10 · 15 · 20 · 25</b></div></div>
+  </div>
+  <div class="tools" id="filters" style="margin-top:18px"></div>
+  <div class="list" id="list"></div>
+  <p class="note" style="margin-top:10px">Hook score: our hook checker, 0 to 100, on length, concrete detail, stakes, payload up front and speaking to the viewer. It measures what strong hooks share; it does not predict views. Human score: our AI-sounding check, pass at 55.</p>
+  <div class="panel warn"><h3>No-copy rule</h3><p class="mut" style="margin-top:6px">Dakota Hermes and other creators are inspiration only. The two Media buyer notebook reels were checked against all 8 of his transcripts we hold: no line, example, number or device of his is used. We never name him.</p></div>
+ </div>
+
+ <div class="stage" id="s-looks" hidden><div class="grid3" id="looks"></div><p class="note" style="margin-top:10px">These frames show the step. The real look options are made fresh for each theme once you keep its scripts.</p></div>
+ <div class="stage" id="s-covers" hidden><div class="list" id="covers"></div></div>
+ <div class="stage" id="s-making" hidden><div class="panel"><div class="scroll"><table class="tb" id="making"></table></div><p class="note" style="margin-top:10px">Rendered on the galvor-render VM at 1080×1920, 30 fps, high bitrate. Every reel gets a resolution, bitrate and audio-glitch check, then a separate QC review, before it reaches Ready to post.</p></div></div>
+ <div class="stage" id="s-post" hidden><div class="grid2" id="post"></div></div>
+ <div class="stage" id="s-results" hidden><div class="list" id="results"></div></div>
+ <div class="stage" id="s-winners" hidden>
+  <div class="list" id="winners"></div>
+  <div class="panel" style="margin-top:16px"><h2>When a trial reel goes to the main page</h2><ul><li>Checked 72 hours after posting</li><li>Views at least 1.5 times the median of our recent page reels</li><li>Shares or saves above that median</li><li>Winning themes get more slots next week; a theme that loses two weeks running is replaced</li></ul></div>
+ </div>
+ <div class="stnav"><button id="stBack"><i data-lucide="arrow-left"></i>Back</button><button id="stNext" class="pri">Next step<i data-lucide="arrow-right"></i></button></div>
+</section>
+<section id="v-perf" hidden>
+ <div class="crumb"><i data-lucide="sparkles"></i>Trial performance · each reel checked 72 hours after posting</div>
+ <h1 id="pTitle"></h1>
+ <p class="mut" style="max-width:860px" id="pSub"></p>
+ <div class="panel" style="margin-top:16px">
+  <div class="ph"><h3><i data-lucide="target"></i>1,000 new followers goal</h3><span class="note">18 Dec to 17 Jan</span></div>
+  <div id="pGoal"></div>
+ </div>
+ <div id="pEmpty" class="btns" style="margin-top:16px"><a class="chipx" href="#trial-post" target="_self">Go to step 5, post as trial</a> <a class="chipx" href="#trial-results" target="_self">Go to step 6, add numbers</a></div>
+ <div id="pBody" hidden>
+ <div class="kgrid" id="pK"></div>
+ <div class="two">
+  <div class="panel"><div class="ph"><h3><i data-lucide="filter"></i>Views to follows</h3><span class="note">all checked reels</span></div><div id="pFun"></div></div>
+  <div class="panel"><div class="ph"><h3><i data-lucide="user-plus"></i>Best at turning views into follows</h3><span class="note">follows per 1,000 views</span></div><div id="pLb"></div></div>
+ </div>
+ <div class="two">
+  <div class="panel"><div class="ph"><h3><i data-lucide="layers"></i>Themes, median views at 72h</h3></div><div id="pTh" style="margin-top:6px"></div></div>
+  <div class="panel"><div class="ph"><h3><i data-lucide="magnet"></i>Are the hooks holding?</h3><span class="note">skip rate</span></div><div id="pSk" style="margin-top:6px"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div class="ph"><h3><i data-lucide="table"></i>Every trial reel, every metric</h3><span class="note">scroll sideways for all columns</span></div>
+  <div class="tools" id="pF" style="margin-top:6px"></div>
+  <div class="scroll"><table class="tb wide" id="pT"></table></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="ph"><h3><i data-lucide="lightbulb"></i>What the numbers say</h3></div><ul id="pL"></ul></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div class="ph"><h3><i data-lucide="book-open"></i>Every metric we track, and where it comes from</h3></div>
+  <div class="scroll"><table class="tb gl" id="pGl"></table></div>
+  <p class="note" style="margin-top:8px">Instagram's own help page confirms views, likes, comments, shares and a comparison with your previous trials for trial reels. The other metrics are the standard reel Insights; if one does not appear for a trial reel in the app, its column stays empty. All of them are typed in step 6 from the reel's Insights screen. Instagram does not share trial reel numbers with the dashboard on its own.</p>
+ </div>
+</section>
+
+</main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+const D={"N1": {"lines": ["Meta says 62. Your Shopify says 40. Nobody lied.", "They count different things.", "Shopify counts an order once.", "Meta counts it if that person clicked your ad in the last 7 days.", "Or only saw it in the last day.", "So someone sees your ad and does not click.", "Next morning, they buy through Google.", "Meta claims it. Google claims it. Shopify counts one order.", "So trust your bank.", "Total sales against total ad spend.", "Use Meta's 62 for one job: comparing your ads with each other.", "Nobody lied. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 82.0, "secs": 31.7, "t": "notebook", "title": "Nobody lied", "why": "Every store owner sees Meta and Shopify disagree. We explain why in one example.", "fact": "Meta's default attribution counts a sale up to 7 days after a click or 1 day after a view (Meta Ads Manager default setting). 62 and 40 are example numbers, shown as an example on screen.", "cap": "meta says 62. shopify says 40. both are right."}, "N2": {"lines": ["Stop splitting your $40 across 4 ad sets.", "Meta wants about 50 conversions per ad set in a week before it finishes learning, and that is its own guideline.", "Your $40 split four ways is $10 each.", "At $20 a sale, you get three and a half sales a week.", "Fifty?", "Never.", "So your 4 ad sets sit in learning limited, and Meta keeps guessing.", "Put the whole $40 into one ad set. Fourteen sales a week.", "Still short. But one ad set learning slowly beats 4 that never learn.", "Stop splitting. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 69.6, "secs": 32.8, "t": "notebook", "title": "Stop splitting $40", "why": "Small budgets spread across many ad sets is a common mistake with clean math behind it.", "fact": "Meta's learning phase benchmark: about 50 optimization events per ad set in 7 days. $20 cost per sale is a labelled example.", "cap": "four ad sets on $40 a day never finish learning"}, "P1": {"lines": ["Super Bowl ads cost $8 million. Your first second: free.", "That is 30 seconds in Super Bowl 61 this February. Roughly $267,000 a second.", "The best ones still open on their strongest shot.", "Why?", "Because even at $8 million, nobody has to keep watching.", "Nobody has to keep watching yours either.", "Look at your first second. Product, problem, face?", "Or a logo fading in on white?", "Then you spent your free second on the one thing nobody came for.", "Your first second is free. Spend it. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 67.9, "secs": 30.7, "t": "price", "title": "Your free second", "why": "Super Bowl 61 is on 14 Feb 2027, so the price is in the news for US viewers.", "fact": "Disney asked $10M for 30 seconds of Super Bowl LXI; Adweek reports most spots sold at $8M to $9M. $8M / 30 = about $267,000 a second.", "cap": "super bowl brands pay $267k a second. you get one free"}, "P2": {"lines": ["$40 a day? That is $14,600 you could lose.", "Check three things before you spend it.", "One. Place a test order.", "Find it in Events Manager. If Meta cannot see the sale, it cannot find you more buyers.", "Two. Open your product page on your phone, on cellular data.", "If you are waiting, so is everyone you paid to send there.", "Three. Would you buy this from a stranger at this price?", "Fix all three.", "Then spend the $14,600. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 76.6, "secs": 28.3, "t": "price", "title": "$14,600 a year", "why": "Makes a small daily budget feel real, then gives three checks anyone can do tonight.", "fact": "$40 x 365 = $14,600. Test order in Meta Events Manager is a standard pixel check.", "cap": "$40 a day is $14,600 a year. check these first"}, "F1": {"lines": ["Stop blaming your $30 product. Fix second 1.", "Here is a made-up ad for a $30 hand cream.", "Second 1? A logo on beige.", "Gone.", "Fix one. Open on the problem: cracked knuckles on a cold steering wheel at 7 in the morning.", "Fix two. Open on the result. Same hands, a week later, holding coffee.", "Fix three. A question to camera.", "Why do your hands crack every single winter?", "Same cream. Same $30.", "Only second 1 changed. Which would you run? Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 81.8, "secs": 29.3, "t": "fix", "title": "Fix second 1", "why": "Shows the same ad opened three ways, so people can see the difference instead of hearing about it.", "fact": "Made-up brand, labelled on screen. No claims about results.", "cap": "same hand cream, same price. only second 1 changed"}, "F2": {"lines": ["3 hooks. Only 1 gets your $500.", "Made-up brand. $28 wool socks.", "A. These socks are 80 percent merino.", "B. Your feet are cold because of cotton.", "C. I wore these three days straight. No smell.", "Pick one in the comments.", "Done? We would put the $500 behind B.", "A is a fact about the sock, and nobody woke up this morning wanting merino.", "C asks a stranger to trust a stranger with $28.", "Hard sell.", "B tells you something about your own feet that you already half suspected.", "That hook gets the $500. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 75.3, "secs": 33.5, "t": "fix", "title": "Which hook gets $500", "why": "A comment prompt plus a reveal: built for comments and replays.", "fact": "Made-up brand. Cotton holding moisture and feeling cold is common outdoor-gear advice.", "cap": "which one would you spend $500 on? a, b or c"}, "L1": {"lines": ["Only 2 of these 50 AI hooks would stop you.", "We asked AI for 50 hooks for a $34 water bottle, then ran every single one through the checker we use on our own reels.", "43 scored under 50 out of 100.", "Not one reached 90.", "Hydration, reimagined. 23.", "Your water deserves better. 26.", "Yawn.", "The 2 that passed had a number in them.", "Your $34 bottle that replaces 1,000 plastic ones. 84.", "Next reel, the one check that fixes the other 48 AI hooks. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 93.0, "secs": 30.4, "t": "lab", "title": "2 of 50 AI hooks", "why": "A real test we ran, with real scores. Leads into L2.", "fact": "Our run on 18 Dec: 50 hooks, 43 under 50, 0 at 90+, 2 at 70+. Before filming we redo the run with a plain one-line AI prompt and use whatever numbers it gives.", "cap": "we scored 50 ai hooks. here are the 2 that passed"}, "L2": {"lines": ["Before you post AI hooks: 42 of 50 failed this.", "42 of our 50 AI hooks had no number and no name.", "Nothing you could check.", "Drink smarter, not harder. Check what, exactly? It scored 42.", "Now give it one real number.", "Your $34 bottle still has ice at hour 24.", "Now there is something to believe. Or argue with. It scored 84.", "So here is the check.", "Point at the number or the name in your hook.", "Nothing to point at? Rewrite it before you post. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 77.9, "secs": 31.1, "t": "lab", "title": "The one check", "why": "The useful half of the experiment: one check anyone can run on their own hook.", "fact": "Same run: 42 of 50 hooks had no number and no name. 'Drink smarter, not harder' scored 42; the rewrite scored 84.", "cap": "point at the number in your hook. nothing there? rewrite it"}, "S1": {"lines": ["Before you scrolled, you already saw it. Facebook: 0.25 seconds.", "In tests Facebook ran with a research firm, people could still recall feed content seen for a quarter of a second.", "Your thumb is faster than your thinking.", "So what lands in 0.25 seconds?", "A color. A face. One big word.", "That is it.", "Your offer and logo usually miss it.", "So build your first frame for 0.25 seconds: one face, one product, or 3 big words.", "The rest is for people who already stayed. Follow Galvor."], "hook": 93.8, "checks": {"LENGTH": 88.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 90.9, "secs": 31.4, "t": "shopper", "title": "0.25 seconds", "why": "A surprising, sourced number about attention, turned into a rule for the first frame.", "fact": "Facebook-commissioned tests (Fors Marsh, 2016): people recalled mobile feed content seen for 0.25 seconds. Said on screen as Facebook's test, with the year.", "cap": "you saw this ad before you decided to scroll"}, "S2": {"lines": ["Before paying $40, you check 3 things.", "Everybody does it. Nobody admits it.", "One. Reviews.", "You skip the five-star ones and read the three-star ones.", "Two. The return policy.", "If you cannot find it in ten seconds, you assume the worst.", "Three. Customer photos, in a real kitchen or a real car.", "Fail any one of these and people close the tab.", "And your ad gets the blame.", "Check your store tonight like a stranger paying $40. Follow Galvor."], "hook": 100.0, "checks": {"LENGTH": 100.0, "SPECIFICITY": 100.0, "STAKES": 100.0, "FRONTLOAD": 100.0, "ADDRESS": 100.0}, "human": 69.9, "secs": 27.6, "t": "shopper", "title": "3 checks before $40", "why": "Shopper point of view that store owners recognise in themselves.", "fact": "No statistics used; it is a point of view, said as such.", "cap": "three things you check before paying a brand you never heard of"}};
+const order=['N1','N2','P1','P2','F1','F2','L1','L2','S1','S2'];
+const T={notebook:'Media buyer notebook (Dakota-inspired)',price:'Price tag',fix:'Live ad fix',lab:'Galvor AI lab',shopper:'Shopper brain'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ramp=[10,15,20,25],mx=25;
+
+const R=order.map(id=>({id,...D[id]}));
+document.getElementById('kHook').textContent=Math.min(...R.map(r=>r.hook)).toFixed(1);
+document.getElementById('kHum').textContent=Math.min(...R.map(r=>r.human)).toFixed(0);
+document.getElementById('kLen').textContent=Math.round(Math.min(...R.map(r=>r.secs)))+'–'+Math.round(Math.max(...R.map(r=>r.secs)))+'s';
+
+const st={};let flt='all';const open=new Set();
+const lab={keep:'Kept',redo:'Rewrite asked',cut:'Cut'};
+const fl=document.getElementById('filters');
+const drawF=()=>{fl.innerHTML=[['all','All 10'],...Object.entries(T).map(([k,v])=>[k,v.split(' (')[0]])].map(([k,v])=>`<button id="flt-${k}" data-f="${k}" aria-pressed="${flt===k}">${esc(v)}</button>`).join('')};
+const L=document.getElementById('list');
+const draw=()=>{L.innerHTML=R.filter(r=>flt==='all'||r.t===flt).map(r=>{const s=st[r.id]||'';return `<details class="reel ${s}" data-id="${r.id}"${open.has(r.id)?' open':''}>
+<summary><div class="score"><div><b>${r.hook>=99.95?100:r.hook.toFixed(1)}</b><span>hook</span></div></div>
+<div><p class="hk">${esc(r.lines[0])}</p><p class="sub"><span class="th">${esc(T[r.t])}</span> · ${r.id} · ${r.secs}s · human ${r.human.toFixed(0)}</p></div>
+<span class="st">${s?lab[s]:'Waiting for you'}</span></summary>
+<div class="body"><div><ol>${r.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>
+<div class="act"><button class="k" id="k-${r.id}" data-id="${r.id}" data-s="keep">Keep</button><button class="r" id="r-${r.id}" data-id="${r.id}" data-s="redo">Rewrite</button><button class="c" id="c-${r.id}" data-id="${r.id}" data-s="cut">Cut</button></div></div>
+<div class="side"><h3>Hook checks</h3>${Object.entries(r.checks).map(([k,v])=>`<div class="chk"><span>${k[0]+k.slice(1).toLowerCase()}</span><i><em style="width:${v}%"></em></i><span>${Math.round(v)}</span></div>`).join('')}
+<h3>Why this reel</h3><p>${esc(r.why)}</p><h3>Facts and sources</h3><p>${esc(r.fact)}</p><h3>Output</h3><p>Instagram 9:16 only, plus 3 cover options to pick from. A LinkedIn version is made later, only if you ask for it from Performance.</p><h3>Instagram caption</h3><p class="cap">${esc(r.cap)}</p></div></div></details>`}).join('')};
+fl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.f;drawF();draw()});
+L.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.id){d.open?open.add(d.dataset.id):open.delete(d.dataset.id)}},true);
+L.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;st[id]=st[id]===b.dataset.s?'':b.dataset.s;draw()});
+drawF();draw();
+
+const STEPS=[
+ ['scripts','Approve scripts','you','Keep, rewrite or cut','Read each script. Keep the ones you like, ask for a rewrite, or cut. About 15 minutes a week.'],
+ ['looks','Pick looks','you','One look per theme','Pick one look for each theme. Every reel in that theme is made in it.'],
+ ['covers','Pick covers','you','1 of 3 per reel','Three cover options for every kept reel. Pick one.'],
+ ['making','Making','me','Build, check, QC','I make each reel in high quality on the render VM, check it, and a separate reviewer QCs it. Nothing for you to do here.'],
+ ['post','Post as trial','you','Download, post, mark','Download the reel and cover, post it on Instagram as a trial reel, then press Mark posted.'],
+ ['results','Add numbers','you','72 hours after posting','When a reel is 72 hours old, type its Insights numbers. They are checked against the bar, 1.5x the page median.'],
+ ['winners','Share winners','you','To the main page','Reels that beat the bar get shared to @galvor.ai. This is where followers come from.']];
+const LOOKS=[['k','Kinetic type','Big words on ink, one idea per frame'],['p','Paper collage','Cut-paper shapes, handmade feel'],['s','Screen demo','Phone and dashboard screens, step by step']];
+const MAKE=['ok','ok','ok','run','todo'];
+const mk={};/* real production progress: -1 = not started; Claude updates it as reels are made */
+const looks={},covers={},posted={},nums={},shared={},liq2={};
+  /* saved choices (18 Dec 2026): loaded from and saved to cms.galvor.ai /api/v2/trial */
+  const TWEEK='w1';
+  try{const x=new XMLHttpRequest();x.open('GET','/api/v2/trial?week='+TWEEK,false);x.send();if(x.status===200){const S=JSON.parse(x.responseText).state||{};
+   Object.assign(st,S.st||{});Object.assign(looks,S.looks||{});Object.assign(covers,S.covers||{});Object.assign(nums,S.nums||{});Object.assign(shared,S.shared||{});Object.assign(liq2,S.liq2||{});
+   for(const [k,v] of Object.entries(S.posted||{}))posted[k]=new Date(v);}}catch(e){}
+  try{draw()}catch(e){}
+  let _svT=0;const saveTrial=()=>{clearTimeout(_svT);_svT=setTimeout(()=>{fetch('/api/v2/trial',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({week:TWEEK,st,looks,covers,posted,nums,shared,liq2})}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert('Could not save your choice. Check your connection and try again.'))},400)};
+  document.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(saveTrial,0)},true);
+  const PMED=(()=>{try{const ps=window.top.REAL.accounts['Galvor Instagram'].posts.map(p=>p.v).sort((a,b)=>a-b);return ps.length?Math.max(1,ps[ps.length>>1]):1200}catch(e){return 1200}})();
+let cur='scripts';
+const sel=r=>st[r.id]!=='cut';
+const pick=r=>covers[r.id]??0;
+const coverHTML=(r,v)=>{const h=esc(r.lines[0]);const m=r.lines[0].match(/\$?\d[\d,]*(\.\d+)?%?( million)?/);
+ return v===0?`<div class="fr k c1"><span class="lg">Galvor</span><span>${h}</span></div>`
+ :v===1?`<div class="fr k c2"><span class="lg">Galvor</span><span><b class="big">${esc(m?m[0]:r.id)}</b>${esc(r.title)}</span></div>`
+ :`<div class="fr c3"><span class="lg" style="opacity:.7">Galvor</span><span class="cbar"></span><span>${esc(r.title)}</span></div>`};
+const fmtT=d=>d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+const draw2={
+ looks(){document.getElementById('looks').innerHTML=Object.entries(T).map(([k,v])=>`<div class="ccard"><h3>${esc(v.split(' (')[0])}</h3><p class="note">${R.filter(r=>r.t===k&&sel(r)).length} reels</p><div class="opts">${LOOKS.map(([c,n,d],i)=>`<button class="opt" id="lk-${k}-${i}" data-lk="${k}" data-i="${i}" aria-pressed="${looks[k]===i}"><div class="fr ${c}">${c==='s'?'<i></i><i></i><i></i>':''}<span>${c==='k'?'Stop <em>splitting</em>':c==='p'?'$40 a day':''}</span></div><small><b>${n}</b><br>${d}</small></button>`).join('')}</div></div>`).join('')},
+ covers(){document.getElementById('covers').innerHTML=R.filter(sel).map(r=>`<div class="ccard"><div class="hd" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${r.id}</b> · <span class="mut">${esc(r.lines[0])}</span></div><span class="note">${covers[r.id]===undefined?'Pick one':'Cover '+(covers[r.id]+1)+' picked'}</span></div><div class="opts">${[0,1,2].map(i=>`<button class="opt" id="cv-${r.id}-${i}" data-cv="${r.id}" data-i="${i}" aria-pressed="${covers[r.id]===i}">${coverHTML(r,i)}<small>Option ${i+1}</small></button>`).join('')}</div></div>`).join('')},
+ making(){const S=['Voice','Draft','High-quality render','Checks + QC'];document.getElementById('making').innerHTML='<thead><tr><th>Reel</th><th>Hook</th><th>Progress</th></tr></thead><tbody>'+R.filter(sel).map(r=>{const n=mk[r.id]??-1;return `<tr><td>${r.id}</td><td>${esc(r.lines[0])}</td><td><div class="steps2">${S.map((s,i)=>`<span class="chipx ${i<n?'ok':i===n?'run':''}">${i<n?'✓ ':''}${s}${i===n?'…':''}</span>`).join('')}${n>=4?'<span class="chipx ok">Ready to post</span>':''}</div></td></tr>`}).join('')+'</tbody>'},
+ post(){document.getElementById('post').innerHTML=R.filter(sel).map(r=>`<div class="pcard">${coverHTML(r,pick(r))}<div><b>${r.id} · ${esc(r.title)}</b><p class="note">${r.secs}s · 1080×1920 · caption: “${esc(r.cap)}”</p>
+<ol class="how"><li>Instagram, new reel, upload the video and the cover</li><li>Paste the caption</li><li>On the share screen, turn on <b>Trial</b>, then share</li></ol>
+<div class="btns"><button id="dv-${r.id}" disabled title="Live once the reel is made"><i data-lucide="download"></i>Video</button><button id="dc-${r.id}" disabled><i data-lucide="image-down"></i>Cover</button><button id="cp-${r.id}" data-cp="${r.id}"><i data-lucide="copy"></i>Copy caption</button>${posted[r.id]?`<span class="done-l">Posted ${fmtT(posted[r.id])} · numbers due ${fmtT(new Date(posted[r.id].getTime()+72*3600e3))}</span>`:`<button class="pri" id="mp-${r.id}" data-mp="${r.id}"><i data-lucide="check"></i>Mark posted</button>`}</div></div></div>`).join('')},
+ results(){const ps=R.filter(r=>sel(r)&&posted[r.id]);document.getElementById('results').innerHTML=ps.length?ps.map(r=>`<div class="rcard"><div class="hd"><b>${r.id} · ${esc(r.title)}</b><span class="note">${nums[r.id]?'Checked':'Due '+fmtT(new Date(posted[r.id].getTime()+72*3600e3))}</span></div>
+<div class="form">${[['views','Views'],['reach','Accounts reached'],['nf','Non-follower %'],['likes','Likes'],['com','Comments'],['sh','Shares'],['sv','Saves'],['rep','Replays'],['tw','Watch time'],['wt','Avg watch (s)'],['sk','Skip rate %'],['pv','Profile visits'],['fo','Follows'],['cmp','vs your trials']].map(([k,l])=>`<label>${l}<input id="n-${r.id}-${k}" inputmode="decimal" value="${esc(String(((nums[r.id]&&typeof nums[r.id]==='object')?nums[r.id][k]:'')??''))}"></label>`).join('')}</div>
+<div class="btns"><button class="pri" id="sv-${r.id}" data-sv="${r.id}"><i data-lucide="send"></i>Send for the 72h check</button>${nums[r.id]?`<span class="done-l">${(+String((nums[r.id]||{}).views||'').replace(/,/g,'')||0)/PMED>=1.5?'Beat the bar (1.5x the page median of '+PMED+' views): moved to Share winners':'Below the bar (1.5x the page median of '+PMED+' views): logged for learnings'}</span>`:''}</div></div>`).join(''):`<div class="panel"><h3>Nothing to add yet</h3><p class="mut" style="margin-top:6px">Reels you mark posted in step 5 show up here, with the time their numbers are due. Try pressing Mark posted on a reel in step 5.</p></div>`},
+ winners(){const num=(id,k)=>+String(((nums[id]||{})[k])||'').replace(/,/g,'')||0;const w=R.filter(r=>sel(r)&&nums[r.id]&&num(r.id,'views')/PMED>=1.5).map(r=>({...r,v:num(r.id,'views'),x:num(r.id,'views')/PMED,sh:num(r.id,'sh'),fo:num(r.id,'fo')}));document.getElementById('winners').innerHTML=`<p class="note" style="margin-bottom:4px">${w.length?'Reels that reached 1.5x the page median ('+PMED+' views) at 72 hours.':'No winners yet. A reel shows up here once its 72-hour views reach 1.5x the page median ('+PMED+' views).'}</p>`+w.map(r=>`<div class="pcard">${coverHTML(r,pick(r))}<div><b>${r.id} · ${esc(r.title)}</b><p class="note">${fmt(r.v)} views · ${r.x.toFixed(1)}x the page · ${r.sh} shares · ${r.fo} follows</p>
+<ol class="how"><li>Open the trial reel on Instagram</li><li>Choose to share it with your followers, so it goes onto @galvor.ai</li><li>Reply to comments in the first hour</li></ol>
+<div class="btns">${shared[r.id]?'<span class="done-l">Shared to the main page</span>':`<button class="pri" id="sh-${r.id}" data-sh="${r.id}"><i data-lucide="share-2"></i>Mark shared</button>`}<button id="li2-${r.id}" data-li2="${r.id}" aria-pressed="${!!liq2[r.id]}"><i data-lucide="linkedin"></i>${liq2[r.id]?'Queued: 4:5 video + thumbnail':'Make LinkedIn version'}</button></div></div></div>`).join('')}
+};
+/* ================= trial performance: only the numbers saved in step 6 ================= */
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
+const $p=i=>document.getElementById(i);
+const GOAL={from:214,target:1000,start:'2026-12-18',end:'2027-01-17'};
+let igNow=null,pf='all';
+/* typed values: "1,234", "12%", "8.1s" and "1.2k" all work; empty stays empty */
+const val=(id,k)=>{const raw=String(((nums[id]||{})[k])??'').trim().toLowerCase().replace(/,/g,'');if(!raw)return null;const m=raw.match(/-?\d+(\.\d+)?/);if(!m)return null;return +m[0]*(/\dk\b/.test(raw)?1000:1)};
+const trows=()=>R.filter(r=>sel(r)&&nums[r.id]&&val(r.id,'views')!=null).map(r=>{const o={...r};for(const k of ['views','reach','nf','likes','com','sh','sv','rep','wt','sk','pv','fo'])o[k]=val(r.id,k);o.tw=String((nums[r.id]||{}).tw||'');o.cmp=String((nums[r.id]||{}).cmp||'');o.x=o.views/PMED;o.win=o.x>=1.5;o.fr=o.fo!=null&&o.views?o.fo/o.views*1000:null;return o});
+const tot=(L,k)=>{const v=L.map(r=>r[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null};
+const none=t=>`<p class="note" style="margin-top:6px">${t}</p>`;
+const bars=(L,f)=>{const mx=Math.max(...L.map(x=>x[1]),.0001);return L.map(([k,v])=>`<div class="trow"><span>${esc(k)}</span><div class="trk"><i style="width:${v/mx*100}%"></i></div><span style="text-align:right">${f(v)}</span></div>`).join('')};
+function drawGoal(){
+ const days=d=>Math.round(d/864e5),now=new Date(),a=new Date(GOAL.start+'T00:00'),b=new Date(GOAL.end+'T00:00'),left=Math.max(0,days(b-now)),done=Math.max(1,days(now-a));
+ if(igNow==null){$p('pGoal').innerHTML=none('Follower count is not available right now.');return}
+ const g=igNow-GOAL.from,need=Math.max(0,GOAL.target-g),f=Math.max(0,Math.min(1,g/GOAL.target));
+ $p('pGoal').innerHTML=`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--s3)" stroke-width="12"/>${f>0?`<circle cx="60" cy="60" r="50" fill="none" stroke="#4318FF" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(f*314).toFixed(0)} 314" transform="rotate(-90 60 60)"/>`:''}</svg><div><b>${g}</b><span>of ${fmt(GOAL.target)}</span></div></div>
+<div class="gl2"><p><b>${fmt(igNow)}</b> followers now, from ${GOAL.from} on 18 Dec</p><p>${left?`${(g/done).toFixed(1)} a day so far. ${(need/left).toFixed(0)} a day needed for the ${left} days left.`:'The month is over.'}</p><p class="note">Follower count comes from Instagram, synced daily.</p></div>`}
+function drawTP(){
+ const L=trows(),n=L.length,P=R.filter(r=>sel(r)&&posted[r.id]).length,w=L.filter(r=>r.win).length,fo=tot(L,'fo');
+ $p('pTitle').textContent=n?`${w} of ${n} trial reel${n>1?'s':''} beat the page`:'No trial reel numbers yet';
+ $p('pSub').textContent=n?`${fmt(tot(L,'views'))} views${fo!=null?` and ${fmt(fo)} follows`:''} from ${n} checked reel${n>1?'s':''}. The bar is 1.5x the page median of ${fmt(PMED)} views.`:`${P?P+' posted, none checked yet.':'Nothing has been posted yet.'} Post a reel as a trial, then add its Insights numbers 72 hours later in step 6. Everything here fills in from those.`;
+ $p('pBody').hidden=!n;$p('pEmpty').hidden=!!n;drawGoal();if(!n)return;
+ const K=[['eye','Views','views',fmt],['users','Accounts reached','reach',fmt],['timer','Avg watch time','wt',v=>v.toFixed(1)+'s'],['skip-forward','Skip rate','sk',v=>Math.round(v)+'%'],['send','Shares','sh',fmt],['bookmark','Saves','sv',fmt],['user-round-search','Profile visits','pv',fmt],['user-plus','Follows','fo',fmt]];
+ $p('pK').innerHTML=K.map(([i,l,k,f])=>{const v=L.map(r=>r[k]).filter(x=>x!=null);return `<div class="kc"><div class="kt"><div class="ic"><i data-lucide="${i}"></i></div><div><span>${l}</span><b>${v.length?f(med(v)):'–'}</b></div></div><p class="note">${v.length?`median of ${v.length} reel${v.length>1?'s':''}${k==='views'?`, page median ${fmt(PMED)}`:''}`:'not added yet'}</p></div>`}).join('');
+ const F=[['Views',tot(L,'views')],['Accounts reached',tot(L,'reach')],['Likes, comments, shares, saves',['likes','com','sh','sv'].some(k=>tot(L,k)!=null)?['likes','com','sh','sv'].reduce((a,k)=>a+(tot(L,k)||0),0):null],['Profile visits',tot(L,'pv')],['Follows',fo]].filter(x=>x[1]!=null),top=F[0][1]||1;
+ $p('pFun').innerHTML=F.map(([l,v])=>`<div class="fn"><div class="fl"><span>${l}</span><b>${fmt(v)}</b></div><div class="trk"><i style="width:${Math.min(100,Math.max(2,Math.sqrt(v/top)*100))}%"></i></div></div>`).join('')+none('Bar widths use a square-root scale so the small steps stay visible.');
+ const fr=L.filter(r=>r.fr!=null).sort((a,b)=>b.fr-a.fr),fm=fr.length?fr[0].fr||1:1;
+ $p('pLb').innerHTML=fr.length?fr.slice(0,10).map((r,i)=>`<div class="lb"><span class="rk">${i+1}</span><div><b>${r.id}</b> <span class="mut">${esc(r.title)}</span><div class="trk"><i style="width:${r.fr/fm*100}%"></i></div></div><b>${r.fr.toFixed(1)}</b></div>`).join(''):none('Add follows in step 6 to see this.');
+ const th=Object.keys(T).map(k=>[k,L.filter(r=>r.t===k)]).filter(x=>x[1].length).map(([k,v])=>[T[k].split(' (')[0]+' ('+v.length+')',med(v.map(r=>r.views))]).sort((a,b)=>b[1]-a[1]);
+ $p('pTh').innerHTML=bars(th,fmt)+none(`Reels in brackets. Page median: ${fmt(PMED)} views.${n<10?' Too few reels to call a winner yet.':''}`);
+ const sk=L.filter(r=>r.sk!=null).sort((a,b)=>a.sk-b.sk);
+ $p('pSk').innerHTML=sk.length?sk.map(r=>`<div class="trow"><span>${r.id}</span><div class="trk"><i style="width:${Math.min(100,r.sk)}%"></i></div><span style="text-align:right">${Math.round(r.sk)}%</span></div>`).join('')+none('Lowest skip rate first. Lower means the opening held more people.'):none('Add skip rate in step 6 to see this.');
+ const best=L.slice().sort((a,b)=>b.views-a.views),li=[];
+ li.push(`Most views: ${best[0].id}, "${best[0].lines[0]}", ${best[0].x.toFixed(1)}x the page median.`);
+ if(fr.length&&fr[0].fo)li.push(`Best at follows: ${fr[0].id}, ${fr[0].fr.toFixed(1)} per 1,000 views.`);
+ if(sk.length>1)li.push(`Strongest opening: ${sk[0].id} with ${Math.round(sk[0].sk)}% skipped. Weakest: ${sk[sk.length-1].id} with ${Math.round(sk[sk.length-1].sk)}%.`);
+ if(th.length>1)li.push(`Best theme so far: ${th[0][0]}, median ${fmt(th[0][1])} views.`);
+ $p('pL').innerHTML=li.map(x=>`<li>${esc(x)}</li>`).join('');
+ drawPT(L)}
+const drawPT=L=>{L=L||trows();
+ $p('pF').innerHTML=[['all','All'],['win','Beat the bar'],['below','Below the bar']].map(([k,v])=>`<button id="pf-${k}" data-f="${k}" aria-pressed="${pf===k}">${v}</button>`).join('');
+ const n=(k,s='')=>r=>r[k]==null?'–':(Number.isInteger(r[k])?fmt(r[k]):r[k].toFixed(1))+s;
+ const C=[['Reel',r=>r.id],['Hook',r=>esc(r.lines[0])],['Posted',r=>posted[r.id]?posted[r.id].toLocaleDateString('en-US',{day:'numeric',month:'short'}):'–'],['Views',n('views')],['vs page',r=>r.x.toFixed(1)+'x'],['vs your trials',r=>esc(r.cmp)||'–'],['Reached',n('reach')],['Non-follower',n('nf','%')],['Likes',n('likes')],['Comments',n('com')],['Shares',n('sh')],['Saves',n('sv')],['Replays',n('rep')],['Watch time',r=>esc(r.tw)||'–'],['Avg watch',n('wt','s')],['Skip rate',n('sk','%')],['Profile visits',n('pv')],['Follows',n('fo')],['Follows / 1k views',r=>r.fr==null?'–':r.fr.toFixed(1)],['Result',r=>r.win?'<span class="tag w">Beat the bar</span>':'<span class="tag b">Below bar</span>'],['LinkedIn',r=>`<button class="li" data-li="${r.id}" aria-pressed="${!!liq2[r.id]}">${liq2[r.id]?'Queued: 4:5 video + thumbnail':'Make LinkedIn version'}</button>`]];
+ const V=L.filter(r=>pf==='all'||(pf==='win')===r.win).sort((a,b)=>b.views-a.views);
+ $p('pT').innerHTML='<thead><tr>'+C.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+(V.map(r=>'<tr>'+C.map(c=>`<td>${c[1](r)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${C.length}">No reels here.</td></tr>`)+'</tbody>'};
+$p('pT').addEventListener('click',e=>{const b=e.target.closest('button[data-li]');if(!b)return;liq2[b.dataset.li]=!liq2[b.dataset.li];drawPT();saveTrial()});
+$p('pF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pf=b.dataset.f;drawPT()});
+fetch('/api/v2/insights').then(r=>r.json()).then(j=>{const a=(j.audience||{})['Galvor Instagram'];igNow=a&&a.n||null;drawGoal()}).catch(()=>{drawGoal()});
+const GL=[['Views','How many times the reel was played, replays included','Yes'],['Comparison with your trials','Instagram says if this trial did better or worse than your earlier ones','Yes'],['Likes, comments','Quick reactions','Yes'],['Shares','Sends to friends and stories; the strongest reach signal','Yes'],['Saves','People keeping it; helps Explore reach','Standard reel Insights'],['Accounts reached','Unique people who saw it','Standard reel Insights'],['Followers vs non-followers','Share of views from people who do not follow us','Standard reel Insights'],['Replays','Watched again straight away','Standard reel Insights'],['Watch time, average watch time','Total time watched; average per play','Standard reel Insights'],['Skip rate, retention graph','Who swipes away in the first seconds, and who is left at each second','Standard reel Insights, if shown'],['Profile visits, follows','People who came to @galvor.ai and followed from this reel','Standard reel Insights'],['Top sources','Reels tab, Explore, profile, feed','Account Insights'],['Audience: country, age','Who the reel reached','Account Insights']];
+document.getElementById('pGl').innerHTML='<thead><tr><th>Metric</th><th>What it tells us</th><th>Confirmed for trial reels</th></tr></thead><tbody>'+GL.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td><td>${g[2]==='Yes'?'<span class="tag w">Yes, by Instagram</span>':`<span class="tag b">${g[2]}</span>`}</td></tr>`).join('')+'</tbody>';
+const flow=document.getElementById('flow');
+const drawFlow=()=>{const ix=STEPS.findIndex(s=>s[0]===cur);flow.innerHTML=STEPS.map(([k,n,w,s],i)=>`<a href="#trial-${k}" class="${k===cur?'on':i<ix?'done':''}"><span class="n">${i<ix?'✓':i+1}</span><b>${n}</b><small>${s}</small><span class="who ${w}">${w==='you'?'You':'Me'}</span></a>`).join('');
+ const s=STEPS[ix];document.getElementById('stTitle').textContent=`Step ${ix+1} of 7 · ${s[1]}`;document.getElementById('stSub').textContent=s[4];
+ document.getElementById('stBack').disabled=ix===0;const nx=document.getElementById('stNext');nx.innerHTML=ix===6?'See trial performance<i data-lucide="arrow-right"></i>':'Next step<i data-lucide="arrow-right"></i>'};
+const ico2=()=>{try{window.lucide&&lucide.createIcons()}catch(e){}};
+const show=()=>{for(const [k] of STEPS)document.getElementById('s-'+k).hidden=k!==cur;drawFlow();if(draw2[cur])draw2[cur]();ico2()};
+document.getElementById('stBack').addEventListener('click',()=>{const i=STEPS.findIndex(s=>s[0]===cur);if(i>0)location.hash='#trial-'+STEPS[i-1][0]});
+document.getElementById('stNext').addEventListener('click',()=>{const i=STEPS.findIndex(s=>s[0]===cur);if(i<6)location.hash='#trial-'+STEPS[i+1][0];else if(window.self!==window.top){try{window.top.location.hash='#trial-performance'}catch(e){location.hash='#trial-performance'}}else location.hash='#trial-performance'});
+document.getElementById('v-trial').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.lk!==undefined){looks[d.lk]=+d.i;draw2.looks()}
+ else if(d.cv){covers[d.cv]=+d.i;draw2.covers()}
+ else if(d.cp){const r=R.find(x=>x.id===d.cp);try{navigator.clipboard.writeText(r.cap).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(err){b.textContent='Copy failed'}return}
+ else if(d.mp){posted[d.mp]=new Date();draw2.post()}
+ else if(d.sv){const o={};document.querySelectorAll(`[id^="n-${d.sv}-"]`).forEach(i=>{o[i.id.split('-').pop()]=i.value.trim()});if(!o.views){alert('Add the views first.');return}nums[d.sv]=o;draw2.results()}
+ else if(d.sh){shared[d.sh]=1;draw2.winners()}
+ else if(d.li2){liq2[d.li2]=!liq2[d.li2];draw2.winners()}
+ else return;ico2()});
+const route=()=>{const h=location.hash.slice(1);const pv=h==='trial-performance';const k=h.startsWith('trial-')&&!pv?h.slice(6):null;
+ document.getElementById('v-perf').hidden=!pv;document.getElementById('v-trial').hidden=pv;
+ document.getElementById('nav-perf').classList.toggle('on',pv);document.getElementById('nav-trial').classList.toggle('on',!pv);
+ if(pv){drawTP();ico2();return}
+ cur=STEPS.some(s=>s[0]===k)?k:'scripts';show();scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({ID:r.id,Theme:T[r.t],Hook:r.lines[0],'Hook score':r.hook,'Human score':r.human,Seconds:r.secs,Script:r.lines.join(' '),Sources:r.fact,Caption:r.cap,Choice:st[r.id]||'waiting'}))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

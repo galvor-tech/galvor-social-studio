@@ -231,6 +231,15 @@ def save_voice(key: str, data: dict) -> None:
     VOICES_FILE.write_text(json.dumps(saved, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def voice_card(key: str) -> dict | None:
+    """The voice card version the team approved on the dashboard's Voices tab (data/v2_voices.json)."""
+    try:
+        v = (json.loads((DATA / "v2_voices.json").read_text(encoding="utf-8")).get(key) or {})
+    except (OSError, json.JSONDecodeError):
+        return None
+    return next((x["card"] for x in v.get("versions") or [] if x["ver"] == v.get("current")), None)
+
+
 def voice_block(key: str) -> str:
     """What the writer is told about the person whose name goes on the post."""
     v = voices().get(key or "company") or voices()["company"]
@@ -244,6 +253,16 @@ def voice_block(key: str) -> str:
         lines.append("---")
     else:
         lines.append("(No real posts from this person are saved yet, so keep the voice plain and do not imitate a style.)")
+    card = voice_card(key or "company")
+    if card:
+        lines.append("Approved voice card, learned from this person's real writing:")
+        lines += [f"- {k}: {t}" for k, t in card.get("traits") or []]
+        if card.get("never"):
+            lines.append("- Never: " + "; ".join(card["never"]))
+        if card.get("bank"):
+            lines.append("- Lines they really wrote, for the feel only. Never reuse a line or a phrase from them:")
+            lines += ["  > " + b for b in card["bank"]]
+        lines.append("House rules win over the card: full words, never contractions; no em dashes.")
     return "\n".join(lines)
 
 

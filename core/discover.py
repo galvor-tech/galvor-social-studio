@@ -319,7 +319,8 @@ def _ig_items(medias, kind, src, default_author=None, keep=PER_HASHTAG_KEEP):
 
 def fetch_instagram_hashtag(src):
     tag = src["value"].lstrip("#")
-    data = _hiker("/v2/hashtag/medias/top", {"name": tag})
+    # /v2/hashtag/medias/top is gone since 10 Nov 2026 (HikerAPI 410); /g2 returns the media list directly
+    data = _hiker("/g2/hashtag/medias", {"name": tag})
     found, seen = [], set()
 
     def walk(o):
@@ -328,6 +329,9 @@ def fetch_instagram_hashtag(src):
             if isinstance(m, dict) and m.get("code") and m["code"] not in seen:
                 seen.add(m["code"])
                 found.append(m)
+            elif o.get("code") and o.get("taken_at") and isinstance(o.get("user"), dict) and o["code"] not in seen:
+                seen.add(o["code"])
+                found.append(o)
             for v in o.values():
                 walk(v)
         elif isinstance(o, list):
@@ -357,9 +361,10 @@ def fetch_instagram_account(src):
 
 
 def fetch_google(src):
+    # Google results are searched from the US (US market, 18 Dec 2026); settings discover_google_country overrides
     res = _apify("apify~google-search-scraper",
                  {"queries": src["value"], "maxPagesPerQuery": 1, "resultsPerPage": GOOGLE_RESULTS,
-                  "countryCode": "in", "quickDateRange": src.get("range") or "d3", "mobileResults": False},
+                  "countryCode": str(load_settings().get("discover_google_country") or "us"), "quickDateRange": src.get("range") or "d3", "mobileResults": False},
                  1, "A Google search")
     out = []
     for page in res:

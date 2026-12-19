@@ -245,7 +245,21 @@ def lint_summary(p):
 
 
 # ================================================================ pages
+@app.route("/favicon.ico")
+def favicon_ico():
+    """Same Galvor mark as the CRM site."""
+    return send_from_directory(app.static_folder, "favicon.ico", mimetype="image/vnd.microsoft.icon")
+
+
 @app.route("/")
+def dashboard_v2():
+    """New marketing dashboard (17 Dec 2026). The previous Today page lives at /old."""
+    resp = send_from_directory(Path(app.static_folder) / "v2", "index.html")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route("/old")
 def today_page():
     posts = filtered(all_posts())
     t = today()
@@ -1862,6 +1876,10 @@ def api_post_video(pid):
 import studio_plus  # noqa: E402
 
 studio_plus.register(app)
+import v2api  # noqa: E402
+app.register_blueprint(v2api.bp)
+import v2more  # noqa: E402
+app.register_blueprint(v2more.bp2)
 
 BLOCKED_MSG = ("Read the script first. Media is made only after you choose the script "
                "(Use this script) or replace it with your own content.")

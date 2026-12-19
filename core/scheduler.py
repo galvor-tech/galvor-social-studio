@@ -98,7 +98,12 @@ def _daily_jobs(now: datetime, s: dict) -> None:
     sync_at = s.get("analytics_sync_time") or "07:00"
     last = j.get("ig_sync", "")
     stale = not last or datetime.fromisoformat(last) < now - timedelta(hours=20)
-    if s.get("instagram_access_token") and now.strftime("%H:%M") >= sync_at and stale:
+    try:
+        from .analytics import _ig_creds
+        ig_on = bool(_ig_creds()[0])   # token may come from settings or the INSTAGRAM_ACCESS_TOKEN secret
+    except Exception:  # noqa: BLE001
+        ig_on = bool(s.get("instagram_access_token"))
+    if ig_on and now.strftime("%H:%M") >= sync_at and stale:
         j["ig_sync"] = now_iso()
         changed = True
         threading.Thread(target=_run_ig_sync, daemon=True).start()
@@ -110,6 +115,14 @@ def _daily_jobs(now: datetime, s: dict) -> None:
             threading.Thread(target=lambda: discover.run_scan("daily"), daemon=True).start()
     except ImportError:
         pass
+    # dashboard feeds (Engage, voices, competitors, tags): 45 minutes after the research scan
+    if s.get("discover_auto", False) and now.strftime("%H:%M") >= (s.get("v2_daily_time") or "01:15") \
+            and j.get("v2_daily") != now.date().isoformat():
+        j["v2_daily"] = now.date().isoformat()
+        changed = True
+        import app as studio
+        import v2more
+        threading.Thread(target=v2more.daily, args=(studio.app, now.weekday()), daemon=True).start()
     if changed:
         JOBS.write_text(json.dumps(j), encoding="utf-8")
 

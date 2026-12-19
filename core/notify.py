@@ -64,8 +64,10 @@ def link(path: str) -> str:
     return base + path
 
 
-def send(recipients: list[dict], subject: str, body: str, path: str = "", event: str = "", exclude: str = "") -> int:
-    """recipients: team members (dicts with email/name). Returns how many were notified in-app."""
+def send(recipients: list[dict], subject: str, body: str, path: str = "", event: str = "", exclude: str = "",
+         email_to: list[dict] | None = None) -> int:
+    """recipients: team members (dicts with email/name). Returns how many were notified in-app.
+    email_to: who also gets an email (default: every recipient). Pass [] for in-app only."""
     seen, targets = set(), []
     for r in recipients:
         e = (r.get("email") or "").lower()
@@ -79,8 +81,10 @@ def send(recipients: list[dict], subject: str, body: str, path: str = "", event:
                           "subject": subject, "body": body, "path": path, "read": False})
         _save(items)
     s = load_settings()
-    if targets and s.get("smtp_user") and s.get("smtp_password") and s.get("notify_email", True):
-        threading.Thread(target=_email, args=([r["email"] for r in targets], subject, body, path), daemon=True).start()
+    mail = targets if email_to is None else [r for r in targets
+                                            if (r.get("email") or "").lower() in {(m.get("email") or "").lower() for m in email_to}]
+    if mail and s.get("smtp_user") and s.get("smtp_password") and s.get("notify_email", True):
+        threading.Thread(target=_email, args=([r["email"] for r in mail], subject, body, path), daemon=True).start()
     if s.get("chat_webhook"):
         names = ", ".join(r.get("name") or r["email"] for r in targets) or "team"
         threading.Thread(target=_webhook, args=(f"*{subject}*\n{body}\nFor: {names}\n{link(path) if path else ''}",),

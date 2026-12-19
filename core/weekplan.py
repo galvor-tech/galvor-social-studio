@@ -21,7 +21,13 @@ from pathlib import Path
 
 from . import ledger
 from .config import DATA, FORMATS, PILLARS, RHYTHM, DISTRIBUTION, load_settings
-from .store import all_posts, blank_post, now_iso, save_post
+from .store import all_posts as _all_posts_raw, blank_post, now_iso, save_post
+
+
+def all_posts(platform=None):
+    """Fresh start (user, 18 Dec 2026): the planner only sees posts made in the new dashboard flow.
+    Posts and calendar plans from the previous version of the Studio are ignored."""
+    return [p for p in _all_posts_raw(platform) if (p.get('v2') or {}).get('fresh')]
 
 DIR = DATA / "weekplan"
 STATUS = DIR / "status.json"
@@ -150,7 +156,9 @@ def _context(monday: dt.date) -> str:
     if rp.exists():
         parts.append("## Instagram reel playbook (every reel script follows this)\n" + rp.read_text(encoding="utf-8")[:9000])
     series = _read(DATA / "series.json", {})
-    if series:
+    if series.get("never_name"):
+        parts.append("NEVER name these companies anywhere (clients, prospects, partners): " + ", ".join(series.get("never_name", [])))
+    if False:
         bb = series.get("brand_breakdown", {})
         parts.append("## Series state\n"
                      f"Brand Breakdown done: {', '.join(bb.get('done', []))}. Next in queue: "
@@ -173,7 +181,15 @@ def _context(monday: dt.date) -> str:
     comp = _read(DATA / "competitors_research.json", {})
     if comp:
         parts.append("## Competitor notes (Studio research)\n" + json.dumps(comp.get("cross_cutting") or comp, ensure_ascii=False)[:5000])
-    ideas = _read(DATA / "ideas.json", [])
+    picks = _read(DATA / "v2_research_picks.json", {})
+    if picks:
+        parts.append("## Research the team picked for this plan (build ideas on these first; cite the link in sources)\n"
+                     + "\n".join(f"- {p.get('title')} ({p.get('source')}): {p.get('url')}\n  {(p.get('text') or '')[:300]}" for p in list(picks.values())[-20:]))
+    rej = _read(DATA / "v2_rejections.json", [])
+    if rej:
+        parts.append("## Ideas the team rejected recently, and why (do not pitch these again; learn from the reasons)\n"
+                     + "\n".join(f"- {r.get('who')}: {r.get('title')} -- {r.get('why')}" for r in rej[-30:]))
+    ideas = []  # old ideas bank belongs to the previous plan (fresh start, 18 Dec 2026)
     if isinstance(ideas, list) and ideas:
         parts.append("## Ideas bank\n" + "\n".join(f"- {i.get('title') or i.get('idea') or ''}" for i in ideas[:25] if isinstance(i, dict)))
     li = _read(DATA / "analytics" / "linkedin.json", {})
@@ -330,7 +346,7 @@ How to write them:
   Never put a number on it that you don't have.
 - Shrutik's Thursday post: the most useful Instagram change from the research, confirmed on a source.
 - Every LinkedIn caption opens with a 2-line hook (each line under ~60 characters) that works before "see more".
-- Sound like a real person typing: short uneven sentences, contractions, no em dashes, no "it's not X, it's Y", no
+- Sound like a real person typing: short uneven sentences, full words (I am, do not, it is), never contractions, no em dashes, no "it's not X, it's Y", no
   tidy lists of three in comments, no neat moral endings, no hype words. Plain words a brand manager would say over coffee.
 - Close with "Follow Galvor" (LinkedIn) or "Follow @galvor.ai" (Instagram). Never ask people to follow a person.
 - Links go in first_comment on personal posts, never in the caption.
@@ -382,6 +398,7 @@ def _save_posts(plan: dict, sl: list[dict], monday: dt.date, run_id: str) -> lis
             p["series"] = "New on Instagram"
         if any(i["severity"] == "error" and i["field"] != "images" for i in lint_post(p)) and p["status"] == "draft":
             p["notes"] += "\nThe Studio's checks flagged something on this draft: open it and fix before approving."
+        p["v2"] = {"fresh": True, "run": run_id}
         saved = save_post(p, note=f"Plan for next week ({run_id}): created")
         made.append(saved["id"])
         if plat == "linkedin" and item.get("page_line"):
@@ -395,9 +412,10 @@ def _save_posts(plan: dict, sl: list[dict], monday: dt.date, run_id: str) -> lis
         rp = blank_post("linkedin", rd, time=rt, voice="company", pillar=orig["pillar"], job="Attract", format="text",
                         series="Page repost", status="draft", title=f"Page repost: {orig['title'][:80]}", hook=line, caption=line,
                         notes=f"[Plan for next week · {run_id}] Repost {orig['voice'].title()}'s post '{orig['title']}' from the Galvor page with this line, after the first hour of comments.")
+        rp["v2"] = {"fresh": True, "run": run_id}
         made.append(save_post(rp, note=f"Plan for next week ({run_id}): page repost")["id"])
     # series bookkeeping
-    series = _read(DATA / "series.json", {})
+    series = {}  # old Brand Breakdown queue is not used after the fresh start
     if series:
         bb = series.get("brand_breakdown", {})
         planned = [x for x in plan.get("posts", []) if x.get("slot_id") == "li-1-raj"]

@@ -71,6 +71,19 @@ def _who(p: dict) -> list[dict]:
     return people
 
 
+def _mail_who(p: dict) -> list[dict]:
+    """Who gets post reminders by EMAIL (Suyash, 27 Nov 2026: not everyone): the person whose post it is.
+    Company / Instagram / Decoded posts have no personal owner, so the platform's posters, else the admins."""
+    from . import team
+    owner = team.by_voice(p.get("voice")) if p.get("voice") not in (None, "", "company") else None
+    if owner:
+        return [owner]
+    s = load_settings()
+    posters = [team.by_email(e) for e in (s.get("posters") or {}).get(p["platform"], []) + (s.get("posters") or {}).get("all", [])]
+    posters = [m for m in posters if m]
+    return posters or [m for m in team.load() if m.get("role") == "admin" and m.get("active", True)]
+
+
 def _label(p: dict) -> str:
     plat = {"linkedin": "LinkedIn", "instagram": "Instagram", "newsletter": "Decoded (LinkedIn newsletter + email)"}[p["platform"]]
     from .config import VOICES
@@ -136,7 +149,7 @@ def tick(now: datetime | None = None) -> dict:
                 key, subj, body, ev = "pre", f"In {before} min: {p.get('title')}", (
                     f"{_label(p)} at {p.get('time')}.\n{_approval_note(p)}"), "reminder"
             if key:
-                notify.send(_who(p), subj, body, kit_path(p), ev)
+                notify.send(_who(p), subj, body, kit_path(p), ev, email_to=_mail_who(p))
                 r[key] = now_iso()
                 p["reminders"] = r
                 if key in ("due", "missed"):
@@ -160,7 +173,7 @@ def tick(now: datetime | None = None) -> dict:
                             ("It just went live. A real comment or a repost with your own line in the first hour is the biggest "
                              "reach lever we have." + (f"\nIdeas:\n{tips}" if tips else "") +
                              (f"\nLink: {p['published_url']}" if p.get("published_url") else "")),
-                            f"/post/{p['id']}", "amplify")
+                            f"/post/{p['id']}", "amplify", email_to=[])      # in-app only: no team-wide email
                 r["amplify"] = now_iso()
                 p["reminders"] = r
                 save_post(p)
@@ -175,7 +188,7 @@ def tick(now: datetime | None = None) -> dict:
                 extra = " Comments are listed on Today — reply from there." if p["platform"] == "instagram" else ""
                 notify.send(_who(p), f"Reply to comments: {p.get('title')}",
                             "It's been 30 minutes. Replies in the first hour help the post travel further." + extra,
-                            f"/post/{p['id']}", "reply")
+                            f"/post/{p['id']}", "reply", email_to=_mail_who(p))
                 r["reply"] = now_iso()
                 p["reminders"] = r
                 save_post(p)
