@@ -1882,6 +1882,8 @@ import v2more  # noqa: E402
 app.register_blueprint(v2more.bp2)
 import v2linkedin  # noqa: E402
 app.register_blueprint(v2linkedin.bp3)
+import v2trial  # noqa: E402
+app.register_blueprint(v2trial.bp4)
 
 BLOCKED_MSG = ("Read the script first. Media is made only after you choose the script "
                "(Use this script) or replace it with your own content.")

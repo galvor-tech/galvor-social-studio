@@ -495,8 +495,12 @@ def _trial_file(week: str):
 
 @bp.get("/api/v2/trial")
 def trial_get():
-    f = _trial_file(request.args.get("week", "w1"))
-    return jsonify(ok=True, state=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {})
+    from v2trial import posted_times
+    week = request.args.get("week", "w1")
+    f = _trial_file(week)
+    state = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    state["posted"] = {**(state.get("posted") or {}), **posted_times(week)}
+    return jsonify(ok=True, state=state)
 
 
 @bp.post("/api/v2/trial")

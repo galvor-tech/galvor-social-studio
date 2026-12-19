@@ -359,7 +359,7 @@ const STEPS=[
  ['looks','Pick looks','you','One look per theme','Pick one look for each theme. Every reel in that theme is made in it.'],
  ['covers','Pick covers','you','1 of 3 per reel','Three cover options for every kept reel. Pick one.'],
  ['making','Making','me','Build, check, QC','I make each reel in high quality on the render VM, check it, and a separate reviewer QCs it. Nothing for you to do here.'],
- ['post','Post as trial','you','Download, post, mark','Download the reel and cover, post it on Instagram as a trial reel, then press Mark posted.'],
+ ['post','Post as trial','you','Check, then press post','Watch the finished reel, then press Post as trial and confirm. Nothing goes out without your press.'],
  ['results','Add numbers','you','72 hours after posting','When a reel is 72 hours old, type its Insights numbers. They are checked against the bar, 1.5x the page median.'],
  ['winners','Share winners','you','To the main page','Reels that beat the bar get shared to @galvor.ai. This is where followers come from.']];
 const LOOKS=[['k','Kinetic type','Big words on ink, one idea per frame'],['p','Paper collage','Cut-paper shapes, handmade feel'],['s','Screen demo','Phone and dashboard screens, step by step']];
@@ -383,16 +383,42 @@ const coverHTML=(r,v)=>{const h=esc(r.lines[0]);const m=r.lines[0].match(/\$?\d[
  :v===1?`<div class="fr k c2"><span class="lg">Galvor</span><span><b class="big">${esc(m?m[0]:r.id)}</b>${esc(r.title)}</span></div>`
  :`<div class="fr c3"><span class="lg" style="opacity:.7">Galvor</span><span class="cbar"></span><span>${esc(r.title)}</span></div>`};
 const fmtT=d=>d.toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+/* Post as trial (19 Dec 2026): the server posts one reel when a person confirms it here */
+let RL={},RLready=false,rlT=0;
+const busy=x=>x&&(x.state==='working'||x.state==='publishing');
+async function loadRL(){try{const j=await(await fetch('/api/v2/trial/reels?week='+TWEEK)).json();if(!j.ok)throw 0;RL=j.reels;RLready=j.ready;
+  for(const [k,x] of Object.entries(RL)){if(x.video)mk[k]=4;if(x.state==='posted'&&x.posted_at)posted[k]=new Date(x.posted_at)}
+  if((cur==='post'&&!document.querySelector('.pbox'))||cur==='making'){draw2[cur]();ico2()}
+  clearTimeout(rlT);if(Object.values(RL).some(busy))rlT=setTimeout(loadRL,8000)}catch(e){clearTimeout(rlT);rlT=setTimeout(loadRL,30000)}}
+const postNote=r=>{const x=RL[r.id]||{};
+ if(x.state==='posted')return `<p class="note">Posted from here by ${esc(x.by||'')}.${x.link?` <a href="${esc(x.link)}" target="_blank" rel="noopener">Open on Instagram</a>`:''}</p>`;
+ if(busy(x))return '<p class="note"><b>Sending to Instagram.</b> This takes 1 to 8 minutes. You can leave this page.</p>';
+ if(x.state==='failed'||x.state==='unsure')return `<p class="note" style="color:#B42318"><b>${x.state==='unsure'?'Check Instagram first.':'Not posted.'}</b> ${esc(x.error||'')}</p>`;
+ if(st[r.id]!=='keep')return '<p class="note">Keep this script in step 1 first.</p>';
+ if(!x.video)return '<p class="note">The reel is not made yet. The button turns on once it is ready.</p>';
+ return '<p class="note">Goes out as a trial: only people who do not follow @galvor.ai see it. To post by hand instead, download both files, turn on <b>Trial</b> in Instagram, then press “I posted it by hand”.</p>'};
+const postBtn=r=>{const x=RL[r.id]||{};if(posted[r.id])return '';const on=RLready&&x.video&&st[r.id]==='keep'&&!busy(x);
+ return `<button class="pri" id="pt-${r.id}" data-pt="${r.id}" ${on?'':'disabled'}><i data-lucide="send"></i>${busy(x)?'Posting…':x.state==='failed'||x.state==='unsure'?'Try again':'Post as trial'}</button>`};
+function askPost(r){const box=document.getElementById('pt-'+r.id).closest('.pcard');if(box.querySelector('.pbox'))return;
+ const d=document.createElement('div');d.className='pbox';d.style.cssText='margin-top:12px;padding:14px;border:1px solid #D6DCF0;border-radius:14px';
+ d.innerHTML=`<b>Post ${r.id} to @galvor.ai as a trial reel?</b><p class="note" style="margin:4px 0 8px">It goes live straight away. Watch the video first.</p><label class="note" for="pc-${r.id}">Caption</label><textarea id="pc-${r.id}" rows="3" maxlength="2200" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #D6DCF0;border-radius:10px">${esc(r.cap)}</textarea>
+ <label class="note" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="pa-${r.id}" checked> Add Instagram's AI label (the voice is made with AI)</label>
+ <div class="btns"><button class="pri" data-go="${r.id}">Yes, post it now</button><button data-no="${r.id}">Cancel</button></div><p class="note" role="alert" style="color:#B42318"></p>`;
+ box.lastElementChild.appendChild(d);d.querySelector('textarea').focus()}
+async function goPost(b){const id=b.dataset.go,d=b.closest('.pbox');b.disabled=true;
+ try{const j=await(await fetch('/api/v2/trial/post',{method:'POST',headers:{'Content-Type':'application/json','X-Galvor':'post'},body:JSON.stringify({week:TWEEK,id,caption:document.getElementById('pc-'+id).value,ai:document.getElementById('pa-'+id).checked})})).json();
+  if(!j.ok)throw Error(j.error);d.remove();RL[id]={...RL[id],state:'working'};draw2.post();ico2();clearTimeout(rlT);rlT=setTimeout(loadRL,8000)}
+ catch(e){b.disabled=false;d.querySelector('[role=alert]').textContent=e.message||'Could not reach the server. Refresh the page before you try again.'}}
 const draw2={
  looks(){document.getElementById('looks').innerHTML=Object.entries(T).map(([k,v])=>`<div class="ccard"><h3>${esc(v.split(' (')[0])}</h3><p class="note">${R.filter(r=>r.t===k&&sel(r)).length} reels</p><div class="opts">${LOOKS.map(([c,n,d],i)=>`<button class="opt" id="lk-${k}-${i}" data-lk="${k}" data-i="${i}" aria-pressed="${looks[k]===i}"><div class="fr ${c}">${c==='s'?'<i></i><i></i><i></i>':''}<span>${c==='k'?'Stop <em>splitting</em>':c==='p'?'$40 a day':''}</span></div><small><b>${n}</b><br>${d}</small></button>`).join('')}</div></div>`).join('')},
  covers(){document.getElementById('covers').innerHTML=R.filter(sel).map(r=>`<div class="ccard"><div class="hd" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><b>${r.id}</b> · <span class="mut">${esc(r.lines[0])}</span></div><span class="note">${covers[r.id]===undefined?'Pick one':'Cover '+(covers[r.id]+1)+' picked'}</span></div><div class="opts">${[0,1,2].map(i=>`<button class="opt" id="cv-${r.id}-${i}" data-cv="${r.id}" data-i="${i}" aria-pressed="${covers[r.id]===i}">${coverHTML(r,i)}<small>Option ${i+1}</small></button>`).join('')}</div></div>`).join('')},
  making(){const S=['Voice','Draft','High-quality render','Checks + QC'];document.getElementById('making').innerHTML='<thead><tr><th>Reel</th><th>Hook</th><th>Progress</th></tr></thead><tbody>'+R.filter(sel).map(r=>{const n=mk[r.id]??-1;return `<tr><td>${r.id}</td><td>${esc(r.lines[0])}</td><td><div class="steps2">${S.map((s,i)=>`<span class="chipx ${i<n?'ok':i===n?'run':''}">${i<n?'✓ ':''}${s}${i===n?'…':''}</span>`).join('')}${n>=4?'<span class="chipx ok">Ready to post</span>':''}</div></td></tr>`}).join('')+'</tbody>'},
  post(){document.getElementById('post').innerHTML=R.filter(sel).map(r=>`<div class="pcard">${coverHTML(r,pick(r))}<div><b>${r.id} · ${esc(r.title)}</b><p class="note">${r.secs}s · 1080×1920 · caption: “${esc(r.cap)}”</p>
-<ol class="how"><li>Instagram, new reel, upload the video and the cover</li><li>Paste the caption</li><li>On the share screen, turn on <b>Trial</b>, then share</li></ol>
-<div class="btns"><button id="dv-${r.id}" disabled title="Live once the reel is made"><i data-lucide="download"></i>Video</button><button id="dc-${r.id}" disabled><i data-lucide="image-down"></i>Cover</button><button id="cp-${r.id}" data-cp="${r.id}"><i data-lucide="copy"></i>Copy caption</button>${posted[r.id]?`<span class="done-l">Posted ${fmtT(posted[r.id])} · numbers due ${fmtT(new Date(posted[r.id].getTime()+72*3600e3))}</span>`:`<button class="pri" id="mp-${r.id}" data-mp="${r.id}"><i data-lucide="check"></i>Mark posted</button>`}</div></div></div>`).join('')},
+${postNote(r)}
+<div class="btns">${postBtn(r)}<button id="dv-${r.id}" data-dl="video" data-r="${r.id}" ${RL[r.id]&&RL[r.id].video?'':'disabled title="Live once the reel is made"'}><i data-lucide="download"></i>Video</button><button id="dc-${r.id}" data-dl="cover" data-r="${r.id}" ${RL[r.id]&&RL[r.id].cover?'':'disabled title="Live once the cover is made"'}><i data-lucide="image-down"></i>Cover</button><button id="cp-${r.id}" data-cp="${r.id}"><i data-lucide="copy"></i>Copy caption</button>${posted[r.id]?`<span class="done-l">Posted ${fmtT(posted[r.id])} · numbers due ${fmtT(new Date(posted[r.id].getTime()+72*3600e3))}</span>`:`<button id="mp-${r.id}" data-mp="${r.id}"><i data-lucide="check"></i>I posted it by hand</button>`}</div></div></div>`).join('')},
  results(){const ps=R.filter(r=>sel(r)&&posted[r.id]);document.getElementById('results').innerHTML=ps.length?ps.map(r=>`<div class="rcard"><div class="hd"><b>${r.id} · ${esc(r.title)}</b><span class="note">${nums[r.id]?'Checked':'Due '+fmtT(new Date(posted[r.id].getTime()+72*3600e3))}</span></div>
 <div class="form">${[['views','Views'],['reach','Accounts reached'],['nf','Non-follower %'],['likes','Likes'],['com','Comments'],['sh','Shares'],['sv','Saves'],['rep','Replays'],['tw','Watch time'],['wt','Avg watch (s)'],['sk','Skip rate %'],['pv','Profile visits'],['fo','Follows'],['cmp','vs your trials']].map(([k,l])=>`<label>${l}<input id="n-${r.id}-${k}" inputmode="decimal" value="${esc(String(((nums[r.id]&&typeof nums[r.id]==='object')?nums[r.id][k]:'')??''))}"></label>`).join('')}</div>
-<div class="btns"><button class="pri" id="sv-${r.id}" data-sv="${r.id}"><i data-lucide="send"></i>Send for the 72h check</button>${nums[r.id]?`<span class="done-l">${(+String((nums[r.id]||{}).views||'').replace(/,/g,'')||0)/PMED>=1.5?'Beat the bar (1.5x the page median of '+PMED+' views): moved to Share winners':'Below the bar (1.5x the page median of '+PMED+' views): logged for learnings'}</span>`:''}</div></div>`).join(''):`<div class="panel"><h3>Nothing to add yet</h3><p class="mut" style="margin-top:6px">Reels you mark posted in step 5 show up here, with the time their numbers are due. Try pressing Mark posted on a reel in step 5.</p></div>`},
+<div class="btns"><button class="pri" id="sv-${r.id}" data-sv="${r.id}"><i data-lucide="send"></i>Send for the 72h check</button>${nums[r.id]?`<span class="done-l">${(+String((nums[r.id]||{}).views||'').replace(/,/g,'')||0)/PMED>=1.5?'Beat the bar (1.5x the page median of '+PMED+' views): moved to Share winners':'Below the bar (1.5x the page median of '+PMED+' views): logged for learnings'}</span>`:''}</div></div>`).join(''):`<div class="panel"><h3>Nothing to add yet</h3><p class="mut" style="margin-top:6px">Reels posted in step 5 show up here, with the time their numbers are due.</p></div>`},
  winners(){const num=(id,k)=>+String(((nums[id]||{})[k])||'').replace(/,/g,'')||0;const w=R.filter(r=>sel(r)&&nums[r.id]&&num(r.id,'views')/PMED>=1.5).map(r=>({...r,v:num(r.id,'views'),x:num(r.id,'views')/PMED,sh:num(r.id,'sh'),fo:num(r.id,'fo')}));document.getElementById('winners').innerHTML=`<p class="note" style="margin-bottom:4px">${w.length?'Reels that reached 1.5x the page median ('+PMED+' views) at 72 hours.':'No winners yet. A reel shows up here once its 72-hour views reach 1.5x the page median ('+PMED+' views).'}</p>`+w.map(r=>`<div class="pcard">${coverHTML(r,pick(r))}<div><b>${r.id} · ${esc(r.title)}</b><p class="note">${fmt(r.v)} views · ${r.x.toFixed(1)}x the page · ${r.sh} shares · ${r.fo} follows</p>
 <ol class="how"><li>Open the trial reel on Instagram</li><li>Choose to share it with your followers, so it goes onto @galvor.ai</li><li>Reply to comments in the first hour</li></ol>
 <div class="btns">${shared[r.id]?'<span class="done-l">Shared to the main page</span>':`<button class="pri" id="sh-${r.id}" data-sh="${r.id}"><i data-lucide="share-2"></i>Mark shared</button>`}<button id="li2-${r.id}" data-li2="${r.id}" aria-pressed="${!!liq2[r.id]}"><i data-lucide="linkedin"></i>${liq2[r.id]?'Queued: 4:5 video + thumbnail':'Make LinkedIn version'}</button></div></div></div>`).join('')}
@@ -460,7 +486,11 @@ document.getElementById('v-trial').addEventListener('click',e=>{const b=e.target
  if(d.lk!==undefined){looks[d.lk]=+d.i;draw2.looks()}
  else if(d.cv){covers[d.cv]=+d.i;draw2.covers()}
  else if(d.cp){const r=R.find(x=>x.id===d.cp);try{navigator.clipboard.writeText(r.cap).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(err){b.textContent='Copy failed'}return}
- else if(d.mp){posted[d.mp]=new Date();draw2.post()}
+ else if(d.pt){askPost(R.find(x=>x.id===d.pt));return}
+ else if(d.go){goPost(b);return}
+ else if(d.no){b.closest('.pbox').remove();return}
+ else if(d.dl){window.open(`/api/v2/trial/file/${TWEEK}/${d.r}/${d.dl}`,'_blank','noopener');return}
+ else if(d.mp){if(busy(RL[d.mp])){alert('This reel is being posted right now.');return}if(!confirm('Mark '+d.mp+' as already posted by hand? Only do this if it is live on Instagram.'))return;posted[d.mp]=new Date();draw2.post()}
  else if(d.sv){const o={};document.querySelectorAll(`[id^="n-${d.sv}-"]`).forEach(i=>{o[i.id.split('-').pop()]=i.value.trim()});if(!o.views){alert('Add the views first.');return}nums[d.sv]=o;draw2.results()}
  else if(d.sh){shared[d.sh]=1;draw2.winners()}
  else if(d.li2){liq2[d.li2]=!liq2[d.li2];draw2.winners()}
@@ -470,7 +500,7 @@ const route=()=>{const h=location.hash.slice(1);const pv=h==='trial-performance'
  document.getElementById('nav-perf').classList.toggle('on',pv);document.getElementById('nav-trial').classList.toggle('on',!pv);
  if(pv){drawTP();ico2();return}
  cur=STEPS.some(s=>s[0]===k)?k:'scripts';show();scrollTo(0,0)};
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',route);route();loadRL();
 
 addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({ID:r.id,Theme:T[r.t],Hook:r.lines[0],'Hook score':r.hook,'Human score':r.human,Seconds:r.secs,Script:r.lines.join(' '),Sources:r.fact,Caption:r.cap,Choice:st[r.id]||'waiting'}))));
 }
